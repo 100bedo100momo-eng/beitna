@@ -27,46 +27,13 @@ jobs:
         run: flutter pub get
 
       - name: تحليل
-        shell: bash
-        run: |
-          status=0
-          dart analyze --fatal-infos > analyze.txt 2>&1 || status=$?
-          python3 scripts/ci_annotate.py analyze.txt
-          exit $status
+        run: dart analyze --fatal-infos
 
       - name: اختبارات الوحدات
-        shell: bash
-        run: |
-          s=0
-          flutter test -r expanded --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > test.txt 2>&1 || s=$?
-          python3 scripts/ci_annotate.py test.txt
-          exit $s
+        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
 
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"
-
-  diag:
-    name: "تشخيص: ${{ matrix.dir }}"
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        dir: [lib/app, lib/core, lib/data, lib/services, lib/ui, lib/features/bills, lib/features/budgets, lib/features/fund, lib/features/notifications, lib/features/onboarding, lib/features/reports, lib/features/settings, lib/features/settlement, lib/main.dart, test, integration_test]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.24.5'
-          channel: stable
-          cache: true
-      - name: تهيئة الحزم
-        run: flutter pub get
-      - name: تحليل المجلد
-        shell: bash
-        run: |
-          dart analyze "${{ matrix.dir }}" > out.txt 2>&1 || true
-          python3 scripts/ci_annotate.py out.txt
 
   apk:
     name: حزمة APK

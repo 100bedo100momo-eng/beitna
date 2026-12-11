@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/ids/uuid_v7.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/painters/avatar_painter.dart';
@@ -126,18 +127,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 final store = ref.read(storeProvider);
                 final user = ref.read(appUserProvider).valueOrNull;
                 await store.setMeta('onboarding.complete', '1');
-                if (user != null) {
-                  await store.setMeta(
-                    'auth.user',
-                    const JsonEncoder().convert({
-                      'user_id': user.userId,
-                      'email': user.email,
-                      'display_name': name,
-                      'character_key': 'member-${_character + 1}',
-                      'updated_at_ms': DateTime.now().millisecondsSinceEpoch,
-                    }),
-                  );
-                }
+                // Local-only mode: there is no remote account, so the local user is
+                // created here. Without this record the router sends the user back to
+                // onboarding forever.
+                await store.setMeta(
+                  'auth.user',
+                  const JsonEncoder().convert({
+                    'user_id': user?.userId ?? UuidV7.next(),
+                    'email': user?.email ?? '',
+                    'display_name': name,
+                    'character_key': 'member-${_character + 1}',
+                    'updated_at_ms': DateTime.now().millisecondsSinceEpoch,
+                  }),
+                );
                 if (!context.mounted) return;
                 context.go('/');
               },
