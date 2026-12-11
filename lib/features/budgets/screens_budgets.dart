@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/ledger/ledger_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
 import '../../ui/design_system/components.dart';
@@ -40,7 +41,7 @@ class BudgetsScreen extends ConsumerWidget {
           children: [
             _TotalBudgetCard(
               spent: monthExpenses,
-              limit: ref.watch(totalBudgetProvider).valueOrNull,
+              limit: ref.watch(totalBudgetProvider(localHouseholdId)).valueOrNull,
               onEdit: () => _editTotal(context, ref),
             ),
             const SizedBox(height: 20),
@@ -76,7 +77,7 @@ class BudgetsScreen extends ConsumerWidget {
         title: const Text('حدّ الشهر'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           decoration: const InputDecoration(hintText: 'مثل ١٢٠٠٠'),
         ),
         actions: [
@@ -90,7 +91,7 @@ class BudgetsScreen extends ConsumerWidget {
     );
     if (value == null || value <= 0) return;
     final store = ref.read(storeProvider);
-    final existing = ref.read(totalBudgetProvider).valueOrNull;
+    final existing = ref.read(totalBudgetProvider(localHouseholdId)).valueOrNull;
     await store.upsertBudgets([
       Budget(
         householdId: ref.read(householdSelectionProvider)!,
@@ -262,7 +263,7 @@ class GoalsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             TextField(
               controller: target,
-              keyboard: TextInputType.number,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(hintText: 'المبلغ المطلوب (جنيه)'),
             ),
           ],
@@ -299,7 +300,7 @@ class GoalsScreen extends ConsumerWidget {
         title: Text(kind == 'deposit' ? 'إيداع في الهدف' : 'سحب من الهدف'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           decoration: const InputDecoration(hintText: 'المبلغ (جنيه)'),
         ),
         actions: [

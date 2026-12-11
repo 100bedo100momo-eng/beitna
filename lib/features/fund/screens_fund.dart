@@ -289,7 +289,7 @@ class _NumericKeypadState extends State<NumericKeypad> {
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           child: Text(
-            _obscure ? '•' * _value.length : _value,
+            _value,
             textAlign: TextAlign.center,
             style: AppText.display(size: 28),
           ),
@@ -305,7 +305,7 @@ class _NumericKeypadState extends State<NumericKeypad> {
               _Key('$digit', () => _press(digit)),
             for (final digit in ['7', '8', '9'])
               _Key('$digit', () => _press(digit)),
-            const _Key('٬', () => _press(','), wide: false),
+            _Key('٬', () => _press(','), wide: false),
             _Key('0', () => _press('0')),
             _Key('', () => widget.onBackspace(), icon: Icons.backspace_outlined),
           ],
@@ -369,7 +369,14 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _note = TextEditingController();
   final _search = TextEditingController();
-  bool _isExpense = widget.initialType != 'deposit';
+  bool _isExpense = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpense = widget.initialType != 'deposit';
+  }
+
   bool _pocket = false;
   bool _exceptional = false;
   bool _important = false;
@@ -399,11 +406,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showCupertinoDatePicker(
+    final picked = await showDatePicker(
       context: context,
-      initialDateTime: DateTime.fromMillisecondsSinceEpoch(_occurredAt),
-      minimumDate: DateTime(now.year - 365 * 4),
-      maximumDate: now.add(const Duration(days: 1)),
+      initialDate: DateTime.fromMillisecondsSinceEpoch(_occurredAt),
+      firstDate: DateTime(now.year - 4),
+      lastDate: now.add(const Duration(days: 1)),
     );
     if (picked == null) return;
     // منتصف اليوم بتوقيت جهاز المستخدم ثم تحويله إلى فاصل UTC محفوظ.
@@ -1193,7 +1200,7 @@ class TransactionDetailSheet extends ConsumerWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: controller, keyboard: TextInputType.number),
+            TextField(controller: controller, keyboardType: TextInputType.number),
             const SizedBox(height: 12),
             TextField(controller: noteController, decoration: const InputDecoration(hintText: 'ملاحظة')),
             const SizedBox(height: 12),

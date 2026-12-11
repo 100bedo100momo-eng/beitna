@@ -24,7 +24,7 @@ class SettlementScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
-    final members = ref.watch(membersProvider) ?? const <MemberBalance>[];
+    final members = ref.watch(membersProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('كشف الحساب')),
       body: SafeArea(
