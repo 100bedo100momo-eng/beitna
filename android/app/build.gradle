@@ -65,6 +65,7 @@ android {
             // التوقيع يُفعل من key.properties إن وُجد؛ وإلا أبقى خاليًا ليبقى البناء يعمل.
             signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
             minifyEnabled false
+            shrinkResources false
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"
