@@ -41,7 +41,7 @@ void main() {
     test('reports formatting', () {
       final stamp = DateTime.utc(2026, 3, 9, 15, 5).millisecondsSinceEpoch;
       expect(formatCairoDate(stamp), '09 مارس');
-      expect(formatCairoTime(stamp), '٣:٠٥ م');
+      expect(formatCairoTime(stamp, useArabicDigits: true), '٣:٠٥ م');
       expect(formatOffset(stamp), '+02:00');
     });
 

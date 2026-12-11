@@ -89,6 +89,9 @@ LedgerEntry settlementEntry({
   String? note,
   int? occurredAtMs,
 }) {
+  if (amountMinor < 0) {
+    throw ArgumentError.value(amountMinor, 'amountMinor', 'settlement cannot be negative');
+  }
   return LedgerEntry(
     id: UuidV7.next(),
     householdId: householdId,

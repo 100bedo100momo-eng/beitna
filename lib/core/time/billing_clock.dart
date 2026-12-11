@@ -245,7 +245,9 @@ String formatCairoTime(int utcMs, {bool useArabicDigits = false, bool meridiem =
   final suffix = hour < 12 ? 'ص' : 'م';
   final displayHour = hour % 12 == 0 ? 12 : hour % 12;
   final digits = useArabicDigits ? _arabic(displayHour) : '$displayHour';
-  final minutes = (useArabicDigits ? _arabic(d.minute) : '${d.minute}'.padLeft(2, '0'));
+  final minutes = useArabicDigits
+      ? _arabic(d.minute).padLeft(2, '\u0660')
+      : '${d.minute}'.padLeft(2, '0');
   return meridiem ? '$digits:$minutes $suffix' : '$digits:$minutes';
 }
 

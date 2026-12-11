@@ -146,7 +146,7 @@ class LedgerEntry {
         'id': id,
         'household_id': householdId,
         'user_id': userId,
-        'type': type.name,
+        'type': type.wire,
         'amount_minor': amountMinor,
         'category_id': categoryId,
         'note': note,
@@ -250,13 +250,31 @@ class LedgerEntry {
   }
 }
 
-EntryType _entryType(Object? value) {
-  if (value is EntryType) return value;
-  return EntryType.values.firstWhere(
-    (type) => type.name == value,
-    orElse: () => EntryType.expense,
-  );
+/// Snake-case name used by the database check constraint, the sync payloads
+/// and the golden fixture.
+extension EntryTypeWire on EntryType {
+  String get wire => switch (this) {
+        EntryType.deposit => 'deposit',
+        EntryType.expense => 'expense',
+        EntryType.goalDeposit => 'goal_deposit',
+        EntryType.goalWithdrawal => 'goal_withdrawal',
+        EntryType.settlement => 'settlement',
+        EntryType.reversal => 'reversal',
+      };
 }
+
+/// Accepts the wire name (`goal_deposit`) and the Dart name (`goalDeposit`).
+/// An unknown value throws: silently treating it as an expense would move
+/// money in the wrong direction.
+EntryType entryTypeFromWire(Object? value) {
+  if (value is EntryType) return value;
+  for (final type in EntryType.values) {
+    if (type.wire == value || type.name == value) return type;
+  }
+  throw FormatException('Unknown ledger entry type: $value');
+}
+
+EntryType _entryType(Object? value) => entryTypeFromWire(value);
 
 EntryStatus _entryStatus(Object? value) {
   if (value is EntryStatus) return value;

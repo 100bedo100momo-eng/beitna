@@ -34,7 +34,7 @@ String canonicalEntryLine(LedgerEntry entry) {
       : entry.splits.map((s) => '${s.categoryId}:${s.amountMinor}').join('|');
   return [
     entry.id,
-    entry.type.name,
+    entry.type.wire,
     entry.amountMinor.toString(),
     entry.occurredAtMs.toString(),
     entry.categoryId ?? '',
