@@ -119,7 +119,7 @@ class _PendingBills extends ConsumerWidget {
       amountMinor: amount,
       paymentSource: PaymentSource.house,
       categoryId: categoryId,
-      note: bill.templateId == null ? null : 'فاتورة ${bill.period}',
+      note: 'فاتورة ${bill.period}',
       occurredAtMs: DateTime.now().millisecondsSinceEpoch,
       billId: bill.id,
     );
