@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -122,13 +121,11 @@ class _PendingBills extends ConsumerWidget {
       billId: bill.id,
     );
     await store.upsertEntries([entry]);
-    await store.enqueueOutbox([outboxForEntry(entry)]);
-    final result = await ref.read(remoteProvider).markBillPaid(bill.id, entry.id);
-    final duplicate = result['duplicate'] == true;
+    // محليًا لا يوجد خادم يكشف السداد المكرر؛ القيد التالي يكفي.
+    const duplicate = false;
     await store.upsertBills([
       bill.copyWith(status: duplicate ? BillStatus.duplicate : BillStatus.paid, paidEntryId: entry.id),
     ]);
-    ref.read(syncEngineProvider).syncNow();
     if (!context.mounted) return;
     if (duplicate) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -175,7 +172,6 @@ class _Templates extends ConsumerWidget {
                 color: AppColors.tomato,
                 onPressed: () async {
                   await store.upsertTemplates([template.copyWith(archived: true)]);
-                  ref.read(syncEngineProvider).syncNow();
                 },
               ),
             ],
@@ -344,8 +340,6 @@ Future<void> _editTemplate(
       );
   if (template.name.trim().isEmpty) return;
   await store.upsertTemplates([template]);
-  await store.enqueueOutbox([outboxForTemplate(template)]);
-  ref.read(syncEngineProvider).syncNow();
 }
 
 class _Segmented extends StatelessWidget {

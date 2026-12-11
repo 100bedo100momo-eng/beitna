@@ -16,7 +16,6 @@ import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
 import '../../core/time/clock.dart';
 import '../../data/sync/outbox_builder.dart';
-import '../../data/sync/sync_engine.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -31,7 +30,6 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final household = ref.watch(householdSelectionProvider);
-    final sync = ref.watch(syncEngineProvider).status;
     final balance = householdBalance(entries);
     final window = currentMonthProviderOf(entries);
     final deposits = entries
@@ -46,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () => ref.read(syncEngineProvider).syncNow(),
+          onRefresh: () async {},
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
@@ -68,7 +66,6 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  _SyncBadge(status: sync),
                   IconButton(
                     onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
                     icon: const Icon(Icons.lock_outline),
@@ -187,35 +184,6 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value, style: AppText.amount(size: 17, color: color, weight: FontWeight.w700)),
         ],
-      ),
-    );
-  }
-}
-
-class _SyncBadge extends StatelessWidget {
-  const _SyncBadge({required this.status});
-
-  final SyncStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (label, color) = switch (status.phase) {
-      SyncPhase.syncing => ('بميزان…', AppColors.honey),
-      SyncPhase.offline => ('⏳ ${status.pending}', AppColors.tomato),
-      SyncPhase.review => ('مراجعة ${status.review}', AppColors.tomato),
-      SyncPhase.error => ('⚠', AppColors.tomato),
-      _ => (status.pending == 0 ? '✓ متزامن' : '↻ ${status.pending} بانتظار', AppColors.olive),
-    };
-    return Tooltip(
-      message: status.message ?? '',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.16),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        ),
-        child: Text(label, style: AppText.label(color: color, weight: FontWeight.w700)),
       ),
     );
   }
@@ -498,7 +466,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           );
     final guard = await buildEntryGuarded(entry);
     await store.upsertEntries([guard]);
-    await store.enqueueOutbox([outboxForEntry(guard)]);
     final undoId = UuidV7.next();
     await store.upsertPendingUndo(PendingUndo(
       id: undoId,
@@ -510,7 +477,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
       expiresAtMs: DateTime.now().millisecondsSinceEpoch + 10000,
     ));
-    ref.read(syncEngineProvider).syncNow();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -1258,11 +1224,6 @@ class TransactionDetailSheet extends ConsumerWidget {
       categoryId: categoryId,
     );
     await store.upsertEntries([reversal, replacement]);
-    await store.enqueueOutbox([
-      outboxForEntry(reversal),
-      outboxForEntry(replacement),
-    ]);
-    ref.read(syncEngineProvider).syncNow();
     if (context.mounted) Navigator.pop(context);
   }
 
@@ -1270,8 +1231,6 @@ class TransactionDetailSheet extends ConsumerWidget {
     final store = ref.read(storeProvider);
     final reversal = reversalOf(entry);
     await store.upsertEntries([reversal]);
-    await store.enqueueOutbox([outboxForEntry(reversal)]);
-    ref.read(syncEngineProvider).syncNow();
     if (context.mounted) Navigator.pop(context);
   }
 }

@@ -7,11 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/config.dart';
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -141,12 +139,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _downloadCopy(context, ref),
                   ),
                   const Divider(),
-                  ListButton(
-                    label: 'طلب فك الارتباط',
-                    icon: GlyphKind.logout,
-                    color: AppColors.tomato,
-                    onTap: () => _confirmUnlink(context, ref),
-                  ),
                 ],
               ),
             ),
@@ -155,13 +147,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             SurfaceCard(
               child: Column(
                 children: [
-                  ListButton(
-                    label: 'تسجيل الخروج',
-                    icon: GlyphKind.logout,
-                    color: AppColors.tomato,
-                    onTap: () => _signOut(context, ref),
-                  ),
-                  const Divider(),
                   ListButton(
                     label: 'عن التطبيق',
                     icon: GlyphKind.receipt,
@@ -260,7 +245,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           .map((e) => LedgerEntry.fromJson(Map<String, Object?>.from(e)))
           .toList();
       await ref.read(storeProvider).upsertEntries(entries);
-      ref.read(syncEngineProvider).syncNow();
     } on Object {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -285,40 +269,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('تم تحضير النسخة في الحافظة — احفظها خارج التطبيق')),
     );
-  }
-
-  Future<void> _confirmUnlink(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('فك الارتباط'),
-        content: const Text(
-          'بعد الفك البيت يبقى للقراءة ٩٠ يوم ثم يُحذف نهائيًا. '
-          'الطرف الآخر يأخذ نسخته قبل ذلك.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('متابعة')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final household = ref.read(householdSelectionProvider);
-    if (household == null) return;
-    await ref.read(remoteProvider).requestUnlink(household);
-    await ref.read(syncEngineProvider).syncNow();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم طلب الفك؛ ينتظر الطرف الآخر حتى ٧ أيام')),
-    );
-  }
-
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    await ref.read(backendProvider).signOut();
-    ref.read(householdSelectionProvider.notifier).select(null);
-    ref.invalidate(appUserProvider);
-    if (!context.mounted) return;
-    context.go('/welcome');
   }
 
   void _about(BuildContext context) {
@@ -528,8 +478,6 @@ class CategoryManager extends ConsumerWidget {
               color: AppColors.tomato,
               onPressed: () async {
                 await store.upsertCategories([category.copyWith(archived: true)]);
-                await store.enqueueOutbox([outboxForCategory(category.copyWith(archived: true))]);
-                ref.read(syncEngineProvider).syncNow();
               },
             ),
             icon: AppIcon(kind: glyphForKey(category.iconKey).kind, size: 18),

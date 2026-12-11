@@ -562,6 +562,11 @@ class LocalStore {
       .watchQuery('SELECT * FROM households ORDER BY created_at_ms ASC')
       .map((rows) => rows.map(_householdFromRow).toList());
 
+  Future<Household?> householdById(String id) async {
+    final row = db.queryOne('SELECT * FROM households WHERE id = ?', [id]);
+    return row == null ? null : _householdFromRow(row);
+  }
+
   Future<void> upsertHousehold(Household household) async {
     db.run(
       'INSERT INTO households (id, name, owner_id, created_at_ms, member_count) VALUES (?,?,?,?,?) '

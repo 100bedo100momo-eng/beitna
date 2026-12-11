@@ -8,7 +8,6 @@ import '../../app/providers.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -107,8 +106,6 @@ class SettlementScreen extends ConsumerWidget {
       amountMinor: member.entitlement,
     );
     await store.upsertEntries([entry]);
-    await store.enqueueOutbox([outboxForEntry(entry)]);
-    ref.read(syncEngineProvider).syncNow();
   }
 }
 

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
-import '../../data/sync/sync_engine.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -85,7 +84,6 @@ class ReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final store = ref.watch(storeProvider);
-    final engine = ref.watch(syncEngineProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('عمليات محتاجة مراجعة')),
       body: SafeArea(
@@ -125,7 +123,6 @@ class ReviewScreen extends ConsumerWidget {
                             color: AppColors.teal,
                             onPressed: () async {
                               await store.requeueOutbox(item.id);
-                              await engine.syncNow();
                             },
                           ),
                           const SizedBox(width: 8),
@@ -134,7 +131,6 @@ class ReviewScreen extends ConsumerWidget {
                             color: AppColors.tomato,
                             onPressed: () async {
                               await store.deleteOutbox(item.id);
-                              ref.invalidate(syncEngineProvider);
                             },
                           ),
                         ],

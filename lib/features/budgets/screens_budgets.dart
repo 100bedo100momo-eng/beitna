@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
@@ -97,13 +96,6 @@ class BudgetsScreen extends ConsumerWidget {
         version: (existing?.version ?? 0) + 1,
       ),
     ]);
-    await store.enqueueOutbox([outboxForBudget(Budget(
-      householdId: ref.read(householdSelectionProvider)!,
-      scope: 'total',
-      limitMinor: value,
-      version: (existing?.version ?? 0) + 1,
-    ))]);
-    ref.read(syncEngineProvider).syncNow();
   }
 }
 
@@ -294,8 +286,6 @@ class GoalsScreen extends ConsumerWidget {
       iconKey: 'jar',
     );
     await ref.read(storeProvider).upsertGoals([goal]);
-    await ref.read(storeProvider).enqueueOutbox([outboxForGoal(goal)]);
-    ref.read(syncEngineProvider).syncNow();
   }
 
   Future<void> _transfer(BuildContext context, WidgetRef ref, String goalId, String kind) async {
@@ -334,8 +324,6 @@ class GoalsScreen extends ConsumerWidget {
       paymentSource: PaymentSource.house,
     );
     await ref.read(storeProvider).upsertEntries([entry]);
-    await ref.read(storeProvider).enqueueOutbox([outboxForEntry(entry)]);
-    ref.read(syncEngineProvider).syncNow();
   }
 }
 
