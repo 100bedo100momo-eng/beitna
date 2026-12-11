@@ -31,10 +31,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        coreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17
+        jvmTarget = '17'
     }
 
     defaultConfig {
@@ -64,7 +63,7 @@ android {
         release {
             // التوقيع يُفعل من key.properties إن وُجد؛ وإلا أبقى خاليًا ليبقى البناء يعمل.
             signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
-            isMinifyEnabled = false
+            minifyEnabled false
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"
