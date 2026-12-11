@@ -333,6 +333,14 @@ class LocalStore {
     });
   }
 
+  Future<List<Notification>> notifications(String recipientId) async {
+    final rows = query(
+      'SELECT * FROM notifications WHERE recipient_id = ? ORDER BY created_at_ms DESC',
+      [recipientId],
+    );
+    return rows.map(_notificationFromRow).toList();
+  }
+
   Stream<List<Notification>> watchNotifications(String recipientId) => db
       .watchQuery('SELECT * FROM notifications WHERE recipient_id = ? ORDER BY created_at_ms DESC', [recipientId])
       .map((rows) => rows.map(_notificationFromRow).toList());
@@ -342,10 +350,11 @@ class LocalStore {
     db.transaction(() {
       final statement = db.db.prepare(
         'INSERT INTO notifications (id, household_id, recipient_id, kind, title, body, entry_id, '
-        'created_at_ms, read_at_ms, fired_at_ms, delivered_at_ms, silent) '
-        'VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET '
+        'created_at_ms, read_at_ms, fired_at_ms, delivered_at_ms, silent, scheduled_for_ms) '
+        'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET '
         'title=excluded.title, body=excluded.body, read_at_ms=excluded.read_at_ms, '
-        'fired_at_ms=excluded.fired_at_ms, delivered_at_ms=excluded.delivered_at_ms, silent=excluded.silent',
+        'fired_at_ms=excluded.fired_at_ms, delivered_at_ms=excluded.delivered_at_ms, silent=excluded.silent, '
+        'scheduled_for_ms=excluded.scheduled_for_ms',
       );
       try {
         for (final notification in notifications) {
@@ -362,6 +371,7 @@ class LocalStore {
             notification.firedAtMs,
             notification.deliveredAtMs,
             notification.silent ? 1 : 0,
+            notification.scheduledForMs,
           ]);
           statement.step();
         }
@@ -751,6 +761,7 @@ class LocalStore {
         firedAtMs: row['fired_at_ms'] as int?,
         deliveredAtMs: row['delivered_at_ms'] as int?,
         silent: (row['silent'] as int?) == 1,
+        scheduledForMs: (row['scheduled_for_ms'] as int?) ?? 0,
       );
 
   OutboxItem _outboxFromRow(Map<String, Object?> row) => OutboxItem(

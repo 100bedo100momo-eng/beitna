@@ -36,10 +36,11 @@ jobs:
         run: |
           grep -E '^ *(error|warning) ' /tmp/analyze.txt | head -45 | while IFS= read -r l; do echo "::warning::ANALYZE ${l//%/%25}"; done
           echo "::warning::ANALYZE_SUMMARY $(grep -E 'issues found' /tmp/analyze.txt)"
+          grep -E '\[E\]|Expected:|Actual:|Error:|Failed|tests passed' /tmp/test.txt | head -60 | while IFS= read -r l; do echo "::warning::TEST ${l//%/%25}"; done
 
       - name: اختبارات الوحدات
         continue-on-error: true
-        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
+        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > /tmp/test.txt 2>&1 || true
 
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"

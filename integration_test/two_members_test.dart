@@ -114,8 +114,10 @@ void main() {
     });
     expect(householdBalance(merged), 385);
     expect(ledgerChecksum(merged), ledgerChecksum(local));
-    expect(jsonDecode(jsonEncode(local.map((e) => e.toJson()).toList())))
-        isNotEmpty();
+    expect(
+      jsonDecode(jsonEncode(local.map((e) => e.toJson()).toList())),
+      isNotEmpty,
+    );
   });
 
   test('الاستعادة بعد إعادة تشغيل التطبيق', () async {

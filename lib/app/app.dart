@@ -9,6 +9,7 @@ import '../services/deep_links.dart';
 import '../services/lock_controller.dart';
 import '../ui/design_system/theme.dart';
 import '../ui/design_system/typography.dart';
+import 'providers.dart';
 import 'router.dart';
 
 class BaytnaApp extends ConsumerWidget {

@@ -45,7 +45,7 @@ class AppDatabase {
   final StreamController<void> _changes = StreamController<void>.broadcast();
   int _userVersion = 0;
 
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   static Future<AppDatabase> open({String? filePath}) async {
     final path = filePath ?? await _defaultPath();
@@ -89,6 +89,9 @@ class AppDatabase {
             break;
           case 3:
             db.exec(_schemaV3);
+            break;
+          case 4:
+            db.exec(_schemaV4);
             break;
           default:
             break;
@@ -436,4 +439,8 @@ const String _schemaV3 = '''
 ALTER TABLE bills ADD COLUMN duplicate_of TEXT;
 ALTER TABLE goals ADD COLUMN icon_key TEXT NOT NULL DEFAULT 'jar';
 CREATE INDEX IF NOT EXISTS bills_status ON bills(status, due_at_ms);
+''';
+
+const String _schemaV4 = '''
+ALTER TABLE notifications ADD COLUMN scheduled_for_ms INTEGER NOT NULL DEFAULT 0;
 ''';

@@ -648,6 +648,7 @@ class Notification {
     this.firedAtMs,
     this.deliveredAtMs,
     this.silent = false,
+    this.scheduledForMs = 0,
   });
 
   final String id;
@@ -662,6 +663,8 @@ class Notification {
   final int? firedAtMs;
   final int? deliveredAtMs;
   final bool silent;
+  /// Epoch ms at which a local notification should fire (bill reminders).
+  final int scheduledForMs;
 
   bool get isRead => readAtMs != null;
 
@@ -678,6 +681,7 @@ class Notification {
         firedAtMs: firedAtMs,
         deliveredAtMs: deliveredAtMs,
         silent: silent,
+        scheduledForMs: scheduledForMs,
       );
 
   Map<String, Object?> toJson() => {
@@ -693,6 +697,7 @@ class Notification {
         'fired_at_ms': firedAtMs,
         'delivered_at_ms': deliveredAtMs,
         'silent': silent,
+        'scheduled_for_ms': scheduledForMs,
       };
 
   factory Notification.fromJson(Map<String, Object?> json) {
@@ -712,6 +717,7 @@ class Notification {
       firedAtMs: (json['fired_at_ms'] as num?)?.toInt(),
       deliveredAtMs: (json['delivered_at_ms'] as num?)?.toInt(),
       silent: json['silent'] as bool? ?? false,
+      scheduledForMs: (json['scheduled_for_ms'] as num?)?.toInt() ?? 0,
     );
   }
 }
