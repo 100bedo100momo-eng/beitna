@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.darttool
+pubspec.lock
+coverage/
+
+# Android
+android/.gradle/
+android/app/.cxx/
+android/app/build/
+android/.idea/
+*.apk
+*.aab
+android/key.properties
+
+# Supabase
+supabase/.temp/
+supabase/.env
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Local test artefacts
+test/fixtures/.cache/
