@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">بيتنا</string>
+    <string name="notifications_channel_bills" translatable="false">الفواتير</string>
+    <string name="notifications_channel_budgets" translatable="false">الموازنة</string>
+    <string name="notifications_channel_system" translatable="false">بيتنا</string>
+</resources>
