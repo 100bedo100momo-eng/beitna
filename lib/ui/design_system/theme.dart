@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
+import 'typography.dart';
 
 class AppTheme {
   const AppTheme._();

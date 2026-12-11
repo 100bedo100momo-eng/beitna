@@ -12,6 +12,7 @@ import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/painters/avatar_painter.dart';
+import '../../ui/design_system/tokens.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});

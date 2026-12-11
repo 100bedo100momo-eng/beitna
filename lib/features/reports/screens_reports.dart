@@ -14,6 +14,9 @@ import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/charts/charts.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../ui/icons/app_icons.dart';
+import '../../core/money.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});

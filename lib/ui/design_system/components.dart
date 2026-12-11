@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
 import 'tokens.dart';
+import 'typography.dart';
 
 /// بطاقة خلفية خفيفة بحدود مرسومة يدويًا.
 class SurfaceCard extends StatelessWidget {

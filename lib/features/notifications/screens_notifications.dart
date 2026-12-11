@@ -1,7 +1,7 @@
 /// الإشعارات وعمليات «بحاجة مراجعة».
 library;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +11,7 @@ import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
+import '../../ui/design_system/tokens.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -19,7 +20,7 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final notifications = ref.watch(notificationsProvider).valueOrNull ?? const <Notification>[];
-    final unread = notifications.where((n) => !n.isRead).length;
+    final unread = notifications.where((n) => n.readAtMs == null).length;
     return Scaffold(
       appBar: AppBar(title: const Text('الإشعارات')),
       body: SafeArea(
@@ -55,9 +56,7 @@ class NotificationsScreen extends ConsumerWidget {
                   icon: AppIcon(
                     kind: notification.kind == NotificationKind.billDue
                         ? GlyphKind.calendar
-                        : notification.kind == NotificationKind.pairingRequest
-                            ? GlyphKind.user
-                            : GlyphKind.bell,
+                        : GlyphKind.bell,
                     size: 20,
                   ),
                   onTap: () => _markRead(context, ref, notification),

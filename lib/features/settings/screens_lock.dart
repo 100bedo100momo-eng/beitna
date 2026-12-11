@@ -9,6 +9,7 @@ import '../../services/lock_controller.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
+import '../../ui/design_system/tokens.dart';
 
 class LockScreenRoute extends ConsumerStatefulWidget {
   const LockScreenRoute({super.key});

@@ -21,6 +21,9 @@ import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/painters/jar_painter.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../core/money.dart';
+import '../../services/lock_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});

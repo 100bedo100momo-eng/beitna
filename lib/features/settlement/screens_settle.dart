@@ -11,6 +11,10 @@ import '../../core/time/billing_clock.dart';
 import '../../ui/design_system/components.dart';
 import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
+import '../../core/ledger/ledger_ops.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../ui/icons/app_icons.dart';
+import '../../core/money.dart';
 
 class SettlementScreen extends ConsumerWidget {
   const SettlementScreen({super.key});
@@ -20,7 +24,7 @@ class SettlementScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
-    final members = ref.watch(membersProvider).valueOrNull ?? const <MemberBalance>[];
+    final members = ref.watch(membersProvider) ?? const <MemberBalance>[];
     return Scaffold(
       appBar: AppBar(title: const Text('كشف الحساب')),
       body: SafeArea(

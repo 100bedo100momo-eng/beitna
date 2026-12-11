@@ -3,6 +3,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -12,6 +13,7 @@ import 'package:local_auth/local_auth.dart';
 
 import '../app/providers.dart';
 import '../core/models/models.dart';
+import '../data/local/local_store.dart';
 
 class LockController extends Notifier<bool> {
   static const String _pinHashKey = 'lock.pin_hash';
@@ -44,7 +46,7 @@ class LockController extends Notifier<bool> {
     final salt = _randomSalt();
     final digest = sha256.convert(utf8.encode('$salt:$pin'));
     await _store.setMeta(_saltKey, salt);
-    await _store.setMeta(_pinHashKey, digest.convert().toString());
+    await _store.setMeta(_pinHashKey, digest.toString());
   }
 
   Future<bool> verifyPin(String pin) async {
@@ -52,7 +54,7 @@ class LockController extends Notifier<bool> {
     final salt = await _store.meta(_saltKey);
     if (hash == null || salt == null) return false;
     final digest = sha256.convert(utf8.encode('$salt:$pin'));
-    return digest.convert().toString() == hash;
+    return digest.toString() == hash;
   }
 
   Future<bool> biometricAvailable() async {
@@ -101,7 +103,7 @@ class LockController extends Notifier<bool> {
   }
 
   String _randomSalt() {
-    final random = _Random();
+    final random = math.Random.secure();
     final buffer = StringBuffer();
     for (var i = 0; i < 16; i++) {
       buffer.write(_digits[random.nextInt(10)]);
@@ -109,17 +111,8 @@ class LockController extends Notifier<bool> {
     return buffer.toString();
   }
 
-  static final _digits = '0123456789';
-  static final _Random _random = _Random();
+  static const _digits = '0123456789';
 
-  /// مؤقت خفيف بدل `Random.secure` لتبسيط الاختبار.
-  class _Random {
-    int _state = 0x2545F491;
-    int nextInt(int max) {
-      _state = (_state * 1103515245 + 12345) & 0x7FFFFFFF;
-      return _state % max;
-    }
-  }
 }
 
 /// قفل «بعد دقيقة في الخلفية» — يُدار من غلاف التطبيق.

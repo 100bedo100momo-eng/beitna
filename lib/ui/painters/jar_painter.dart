@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../design_system/tokens.dart';
+import '../design_system/typography.dart';
 
 /// عملة متحركة داخلة في البرطان (تُستخدم في رسوم الحفظ).
 class CoinFly {

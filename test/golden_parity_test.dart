@@ -81,7 +81,7 @@ void main() {
     final replacement = entries.firstWhere((entry) => entry.replacesEntryId == reversal.reversalOf);
     expect(
       describeCorrection(reversal, replacement),
-      contains('200') && contains('250'),
+      allOf(contains('200'), contains('250')),
     );
   });
 }
