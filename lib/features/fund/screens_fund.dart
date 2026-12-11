@@ -3,7 +3,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Split;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -371,12 +371,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _search = TextEditingController();
   bool _isExpense = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _isExpense = widget.initialType != 'deposit';
-  }
-
   bool _pocket = false;
   bool _exceptional = false;
   bool _important = false;
@@ -390,6 +384,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   @override
   void initState() {
     super.initState();
+    _isExpense = widget.initialType != 'deposit';
     _occurredAt = DateTime.now().millisecondsSinceEpoch;
   }
 

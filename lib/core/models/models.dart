@@ -395,22 +395,34 @@ class BillTemplate {
     this.updatedAtMs = 0,
   });
 
-  BillTemplate copyWith({String? name, String? categoryId, bool? archived, int? version}) {
+  BillTemplate copyWith({
+    String? name,
+    String? categoryId,
+    BillDueMode? dueMode,
+    int? dueDay,
+    int? remindDaysBefore,
+    EstimateMode? estimateMode,
+    int? estimateMinor,
+    PaymentSource? defaultSource,
+    bool? archived,
+    int? version,
+    int? updatedAtMs,
+  }) {
     return BillTemplate(
       id: id,
       householdId: householdId,
       name: name ?? this.name,
       iconKey: iconKey,
       categoryId: categoryId ?? this.categoryId,
-      dueMode: dueMode,
-      dueDay: dueDay,
-      remindDaysBefore: remindDaysBefore,
-      estimateMode: estimateMode,
-      estimateMinor: estimateMinor,
-      defaultSource: defaultSource,
+      dueMode: dueMode ?? this.dueMode,
+      dueDay: dueDay ?? this.dueDay,
+      remindDaysBefore: remindDaysBefore ?? this.remindDaysBefore,
+      estimateMode: estimateMode ?? this.estimateMode,
+      estimateMinor: estimateMinor ?? this.estimateMinor,
+      defaultSource: defaultSource ?? this.defaultSource,
       version: version ?? this.version,
       archived: archived ?? this.archived,
-      updatedAtMs: updatedAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
     );
   }
 

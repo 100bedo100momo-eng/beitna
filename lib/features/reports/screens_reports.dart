@@ -139,10 +139,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 title: 'الشهر السابق',
                 subtitle: 'مصروفات ${formatMinor(report.previousMonthExpenses)}',
                 trailing: Text(
-                  trailing: Text(
-                    _pctChange(report.expenses, report.previousMonthExpenses),
-                    style: AppText.body(size: 14, color: AppColors.terracotta),
-                  ),
+                  _pctChange(report.expenses, report.previousMonthExpenses),
+                  style: AppText.body(size: 14, color: AppColors.terracotta),
+                ),
               ),
               ListRow(
                 title: 'الشهر نفسه العام الماضي',
