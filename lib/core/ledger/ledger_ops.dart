@@ -60,7 +60,7 @@ LedgerEntry expenseEntry({
   String? billId,
 }) {
   final effectiveSplits =
-      splits.isNotEmpty ? splits : (categoryId == null ? const [] : [Split(categoryId: categoryId, amountMinor: amountMinor)]);
+      splits.isNotEmpty ? splits : (categoryId == null ? const <Split>[] : <Split>[Split(categoryId: categoryId, amountMinor: amountMinor)]);
   return LedgerEntry(
     id: UuidV7.next(),
     householdId: householdId,

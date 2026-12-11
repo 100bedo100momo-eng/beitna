@@ -14,6 +14,11 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+/// Convenience used by this module: `exec` runs a script without parameters.
+extension SqlExec on Database {
+  void exec(String sql) => execute(sql);
+}
+
 /// Table names, in one place so SQL strings and repositories cannot drift.
 class Tables {
   const Tables._();
@@ -66,9 +71,24 @@ class AppDatabase {
 
   static String inMemoryPath() => ':memory:';
 
-  void _readUserVersion() {
+  int _readUserVersion() {
     final rows = query('PRAGMA user_version;');
-    _userVersion = rows.isEmpty ? 0 : (rows.first.values.first as int);
+    return rows.isEmpty ? 0 : (rows.first.values.first as int);
+  }
+
+  /// Runs a statement with optional parameters (no result set).
+  void run(String sql, [List<Object?> params = const []]) {
+    if (params.isEmpty) {
+      db.execute(sql);
+    } else {
+      db.execute(sql, params);
+    }
+  }
+
+  /// First row of a query, or `null` when there is none.
+  Map<String, Object?>? queryOne(String sql, [List<Object?> params = const []]) {
+    final rows = query(sql, params);
+    return rows.isEmpty ? null : rows.first;
   }
 
   int get version => _userVersion;
@@ -206,7 +226,7 @@ class AppDatabase {
     String Function() sqlBuilder, [
     T Function(Map<String, Object?> row)? mapper,
   ]) {
-    return watchQuery(sqlBuilder()).map<T>((rows) =>
+    return watchQuery(sqlBuilder()).map<List<T>>((rows) =>
         rows.map((row) => mapper == null ? (row as T) : mapper(row)).toList());
   }
 

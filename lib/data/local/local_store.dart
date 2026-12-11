@@ -36,7 +36,7 @@ class LocalStore {
   }
 
   Future<LedgerEntry?> entryById(String id) async {
-    final row = db._queryOne('SELECT * FROM ledger WHERE id = ?', [id]);
+    final row = db.queryOne('SELECT * FROM ledger WHERE id = ?', [id]);
     return row == null ? null : _entryFromRow(row);
   }
 
@@ -98,7 +98,7 @@ class LocalStore {
   }
 
   Future<void> updateEntryStatus(String id, EntryStatus status) async {
-    db._exec('UPDATE ledger SET status = ? WHERE id = ?', [status.name, id]);
+    db.run('UPDATE ledger SET status = ? WHERE id = ?', [status.name, id]);
   }
 
   // ---------------------------------------------------------------------------
@@ -334,7 +334,7 @@ class LocalStore {
   }
 
   Future<List<Notification>> notifications(String recipientId) async {
-    final rows = query(
+    final rows = db.query(
       'SELECT * FROM notifications WHERE recipient_id = ? ORDER BY created_at_ms DESC',
       [recipientId],
     );
@@ -435,41 +435,41 @@ class LocalStore {
   }
 
   Future<void> markOutboxSent(String id) async {
-    db._exec('UPDATE outbox SET state = ? WHERE id = ?', ['sent', id]);
+    db.run('UPDATE outbox SET state = ? WHERE id = ?', ['sent', id]);
   }
 
   Future<void> markOutboxRetry(String id, String error, Duration delay) async {
-    final row = db._queryOne('SELECT attempts FROM outbox WHERE id = ?', [id]);
+    final row = db.queryOne('SELECT attempts FROM outbox WHERE id = ?', [id]);
     final attempts = row == null ? 1 : ((row['attempts'] as int?) ?? 0) + 1;
     final next = DateTime.now().millisecondsSinceEpoch + delay.inMilliseconds;
-    db._exec(
+    db.run(
       'UPDATE outbox SET attempts = ?, next_attempt_at_ms = ?, state = ?, last_error = ? WHERE id = ?',
       [attempts, next, 'pending', error, id],
     );
   }
 
   Future<void> markOutboxReview(String id, String error) async {
-    db._exec('UPDATE outbox SET state = ?, last_error = ? WHERE id = ?', ['needs_review', error, id]);
+    db.run('UPDATE outbox SET state = ?, last_error = ? WHERE id = ?', ['needs_review', error, id]);
   }
 
   Future<void> requeueOutbox(String id) async {
-    db._exec(
+    db.run(
       "UPDATE outbox SET state = 'pending', next_attempt_at_ms = 0, attempts = 0 WHERE id = ?",
       [id],
     );
   }
 
   Future<void> deleteOutbox(String id) async {
-    db._exec('DELETE FROM outbox WHERE id = ?', [id]);
+    db.run('DELETE FROM outbox WHERE id = ?', [id]);
   }
 
   Future<int> countOutbox() async {
-    final row = db._queryOne('SELECT COUNT(*) AS count FROM outbox', const []);
+    final row = db.queryOne('SELECT COUNT(*) AS count FROM outbox', const []);
     return (row?['count'] as int?) ?? 0;
   }
 
   Future<int> countReview() async {
-    final row = db._queryOne(
+    final row = db.queryOne(
       "SELECT COUNT(*) AS count FROM outbox WHERE state = 'needs_review'",
       const [],
     );
@@ -477,7 +477,7 @@ class LocalStore {
   }
 
   Future<int> countPending() async {
-    final row = db._queryOne("SELECT COUNT(*) AS count FROM outbox WHERE state = 'pending'", const []);
+    final row = db.queryOne("SELECT COUNT(*) AS count FROM outbox WHERE state = 'pending'", const []);
     return (row?['count'] as int?) ?? 0;
   }
 
@@ -486,7 +486,7 @@ class LocalStore {
   // ---------------------------------------------------------------------------
 
   Future<void> setMeta(String key, String value) async {
-    db._exec(
+    db.run(
       'INSERT INTO meta (key, value, updated_at_ms) VALUES (?,?,?) '
       'ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at_ms=excluded.updated_at_ms',
       [key, value, DateTime.now().millisecondsSinceEpoch],
@@ -494,12 +494,12 @@ class LocalStore {
   }
 
   Future<String?> meta(String key) async {
-    final row = db._queryOne('SELECT value FROM meta WHERE key = ?', [key]);
+    final row = db.queryOne('SELECT value FROM meta WHERE key = ?', [key]);
     return row?['value'] as String?;
   }
 
   Future<void> deleteMeta(String key) async {
-    db._exec('DELETE FROM meta WHERE key = ?', [key]);
+    db.run('DELETE FROM meta WHERE key = ?', [key]);
   }
 
   Stream<List<MetaRow>> watchMeta() => db
@@ -515,7 +515,7 @@ class LocalStore {
       .map((rows) => rows.map(_pairingFromRow).toList());
 
   Future<void> upsertPairingCode(PairingCode code) async {
-    db._exec(
+    db.run(
       'INSERT INTO pairing_codes (household_id, code_hash, expires_at_ms, created_at_ms, used_at_ms, '
       'attempts, locked_until_ms, version) VALUES (?,?,?,?,?,?,?,?) '
       'ON CONFLICT(household_id) DO UPDATE SET code_hash=excluded.code_hash, '
@@ -544,7 +544,7 @@ class LocalStore {
       .map((rows) => rows.map(_pendingUndoFromRow).toList());
 
   Future<void> upsertPendingUndo(PendingUndo undo) async {
-    db._exec(
+    db.run(
       'INSERT OR REPLACE INTO pending_undo (id, entry_id, payload, created_at_ms, expires_at_ms) '
       'VALUES (?,?,?,?,?)',
       [undo.id, undo.entryId, undo.payload, undo.createdAtMs, undo.expiresAtMs],
@@ -552,7 +552,7 @@ class LocalStore {
   }
 
   Future<void> deletePendingUndo(String id) async {
-    db._exec('DELETE FROM pending_undo WHERE id = ?', [id]);
+    db.run('DELETE FROM pending_undo WHERE id = ?', [id]);
   }
 
   Future<List<PendingUndo>> expiredUndos() async {
@@ -572,7 +572,7 @@ class LocalStore {
       .map((rows) => rows.map(_householdFromRow).toList());
 
   Future<void> upsertHousehold(Household household) async {
-    db._exec(
+    db.run(
       'INSERT INTO households (id, name, owner_id, created_at_ms, member_count) VALUES (?,?,?,?,?) '
       'ON CONFLICT(id) DO UPDATE SET name=excluded.name, member_count=excluded.member_count',
       [
@@ -590,7 +590,7 @@ class LocalStore {
       .map((rows) => rows.map(_deviceFromRow).toList());
 
   Future<void> upsertDevice(DeviceRecord device) async {
-    db._exec(
+    db.run(
       'INSERT INTO devices (id, household_id, user_id, platform, fcm_token, last_seen_ms, revoked_at_ms) '
       'VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET fcm_token=excluded.fcm_token, '
       'last_seen_ms=excluded.last_seen_ms, revoked_at_ms=excluded.revoked_at_ms',

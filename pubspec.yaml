@@ -19,6 +19,7 @@ dependencies:
 
   # Local database (SQLite engine used by drift-style repositories)
   sqlite3_flutter_libs: ^0.5.24
+  sqlite3: ^2.4.0
   path_provider: ^2.1.4
   path: ^1.9.0
 

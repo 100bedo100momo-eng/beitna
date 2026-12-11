@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../models/models.dart';
+import '../time/billing_clock.dart';
 
 /// How far back a pull looks, in milliseconds, relative to the last known
 /// `server_received_at`.
@@ -62,7 +63,7 @@ String ledgerChecksum(List<LedgerEntry> entries) {
 String _md5Hex(String input) {
   // Implemented here (instead of importing `crypto` directly in this module)
   // so the checksum format is documented in one place.
-  final digest = Md5().convert(utf8.encode(input));
+  final digest = md5.convert(utf8.encode(input));
   final bytes = digest.bytes;
   final buffer = StringBuffer();
   for (final byte in bytes) {
