@@ -4,6 +4,8 @@
 /// الحواف ناعمة عند أي حجم (من 16px في قائمة إلى 40px في البطاقات).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../design_system/tokens.dart';
@@ -267,8 +269,8 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(14, 9), const Offset(20, 9), paint);
         canvas.drawLine(const Offset(4, 9), const Offset(6.5, 3), paint);
         canvas.drawLine(const Offset(20, 9), const Offset(17.5, 3), paint);
-        canvas.drawArc(const Rect.fromCenter(center: const Offset(7, 12), width: 6, height: 5.5), 0.1, 3.0, false, paint);
-        canvas.drawArc(const Rect.fromCenter(center: const Offset(17, 12), width: 6, height: 5.5), 0.1, 3.0, false, paint);
+        canvas.drawArc(Rect.fromCenter(center: const Offset(7, 12), width: 6, height: 5.5), 0.1, 3.0, false, paint);
+        canvas.drawArc(Rect.fromCenter(center: const Offset(17, 12), width: 6, height: 5.5), 0.1, 3.0, false, paint);
       case GlyphKind.bell:
         canvas.drawPath(
           Path()
@@ -417,7 +419,7 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(4, 9), const Offset(20, 9), paint);
         canvas.drawLine(const Offset(8, 3), const Offset(8, 7), paint);
         canvas.drawLine(const Offset(16, 3), const Offset(16, 7), paint);
-        for (final dx in [7.5, 12, 16.5]) {
+        for (final dx in <double>[7.5, 12, 16.5]) {
           canvas.drawCircle(Offset(dx, 13.5), 1.1, fill);
         }
       case GlyphKind.download:
@@ -617,7 +619,7 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(9, 12), const Offset(15, 12), paint);
       case GlyphKind.paw:
         canvas.drawCircle(const Offset(12, 13), 4.4, paint);
-        for (final dx in [-6.5, -2, 2, 6.5]) {
+        for (final dx in <double>[-6.5, -2, 2, 6.5]) {
           canvas.drawCircle(Offset(12 + dx, 8.5), 1.9, paint);
         }
       case GlyphKind.pill:
@@ -672,7 +674,7 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawCircle(const Offset(12, 9), 2.6, fill);
       case GlyphKind.pawPrint:
         canvas.drawCircle(const Offset(12, 13), 4.4, paint);
-        for (final dx in [-6.5, -2, 2, 6.5]) {
+        for (final dx in <double>[-6.5, -2, 2, 6.5]) {
           canvas.drawCircle(Offset(12 + dx, 8.5), 1.9, paint);
         }
       case GlyphKind.trash:
@@ -690,6 +692,9 @@ class _GlyphPainter extends CustomPainter {
     );
   }
 
-  double _cos(double value) => value.cos;
-  double _sin(double value) => value.sin;
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+
+  double _cos(double value) => math.cos(value);
+  double _sin(double value) => math.sin(value);
 }

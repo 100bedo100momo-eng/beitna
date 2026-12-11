@@ -110,7 +110,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   title: entry.note ?? 'مصروف',
                   subtitle: '${formatCairoDate(entry.occurredAtMs)}',
                   trailing: AmountText(minor: entry.amountMinor, size: 15),
-                  icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 18),
+                  icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 18),
                 ),
               const SizedBox(height: 16),
               Text('استثنائي ومهم', style: AppText.display(size: 18)),
@@ -139,14 +139,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 title: 'الشهر السابق',
                 subtitle: 'مصروفات ${formatMinor(report.previousMonthExpenses)}',
                 trailing: Text(
-                  '${report.previousMonthExpenses == 0 ? '—' : '${((report.expenses - report.previousMonthExpenses) / (report.previousMonthExpenses == 0 ? 1 : report.previousMonthExpenses) * 100).round()}%'}',
-                  style: AppText.body(size: 14, color: AppColors.terracotta),
-                ),
+                  trailing: Text(
+                    _pctChange(report.expenses, report.previousMonthExpenses),
+                    style: AppText.body(size: 14, color: AppColors.terracotta),
+                  ),
               ),
               ListRow(
                 title: 'الشهر نفسه العام الماضي',
                 subtitle: 'مصروفات ${formatMinor(report.previousYearExpenses)}',
-                trailing: Text('${report.previousYearExpenses == 0 ? '—' : '${((report.expenses - report.previousYearExpenses) / (report.previousYearExpenses == 0 ? 1 : report.previousYearExpenses) * 100).round()}%'}'),
+                trailing: Text(_pctChange(report.expenses, report.previousYearExpenses)),
               ),
             ],
           ),
@@ -256,4 +257,12 @@ class _MonthSelector extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// نسبة التغيّر بين مصروفين، أو «—» إذا لم يكن للسابق قيمة.
+String _pctChange(int current, int previous) {
+  if (previous == 0) return '—';
+  final pct = ((current - previous) / previous * 100).round();
+  return '$pct%';
 }

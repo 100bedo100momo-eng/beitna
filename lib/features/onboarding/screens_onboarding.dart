@@ -1,6 +1,8 @@
 /// الأونبوردينغ: الاسم الظاهر، شخصية مرسومة من ثمانية أشكال، وإشعارات.
 library;
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -110,7 +112,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Switch(
                     value: true,
                     onChanged: (_) {},
-                    activeThumbColor: AppColors.olive,
+                    activeColor: AppColors.olive,
                   ),
                 ],
               ),

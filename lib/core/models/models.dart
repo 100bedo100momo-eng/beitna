@@ -306,6 +306,30 @@ class Bill {
   final String? duplicateOf;
   final int version;
 
+  Bill copyWith({
+    BillStatus? status,
+    String? paidEntryId,
+    bool? duplicateFlag,
+    String? duplicateOf,
+    int? version,
+  }) {
+    return Bill(
+      id: id,
+      householdId: householdId,
+      templateId: templateId,
+      period: period,
+      amountMinor: amountMinor,
+      dueDay: dueDay,
+      dueAtMs: dueAtMs,
+      status: status ?? this.status,
+      createdAtMs: createdAtMs,
+      paidEntryId: paidEntryId ?? this.paidEntryId,
+      duplicateFlag: duplicateFlag ?? this.duplicateFlag,
+      duplicateOf: duplicateOf ?? this.duplicateOf,
+      version: version ?? this.version,
+    );
+  }
+
   bool get isPending => status == BillStatus.pending;
   bool get isLate => status == BillStatus.pending && dueAtMs < DateTime.now().millisecondsSinceEpoch;
 
@@ -370,6 +394,25 @@ class BillTemplate {
     this.archived = false,
     this.updatedAtMs = 0,
   });
+
+  BillTemplate copyWith({String? name, String? categoryId, bool? archived, int? version}) {
+    return BillTemplate(
+      id: id,
+      householdId: householdId,
+      name: name ?? this.name,
+      iconKey: iconKey,
+      categoryId: categoryId ?? this.categoryId,
+      dueMode: dueMode,
+      dueDay: dueDay,
+      remindDaysBefore: remindDaysBefore,
+      estimateMode: estimateMode,
+      estimateMinor: estimateMinor,
+      defaultSource: defaultSource,
+      version: version ?? this.version,
+      archived: archived ?? this.archived,
+      updatedAtMs: updatedAtMs,
+    );
+  }
 
   final String id;
   final String householdId;

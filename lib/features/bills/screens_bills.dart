@@ -320,7 +320,7 @@ Future<void> _editTemplate(
   if (saved != true) return;
   final template = (existing ??
           BillTemplate(
-            id: UuidV7.newId(),
+            id: UuidV7.next(),
             householdId: household,
             name: '',
             iconKey: 'doc',

@@ -132,7 +132,7 @@ class HomeScreen extends ConsumerWidget {
                           size: 16,
                           useArabicDigits: ref.watch(displaySettingsProvider).useArabicDigits,
                         ),
-                        icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 20),
+                        icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 20),
                         onTap: () => context.go('/feed/${entry.id}'),
                       ),
                   ],
@@ -618,7 +618,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     for (final category in categories)
                       ChoiceChip(
                         label: category.name,
-                        icon: AppIcon(kind: glyphForKey(category.iconKey).kind, size: 16),
+                        icon: AppIcon(kind: glyphForKey(category.iconKey), size: 16),
                         selected: _categoryId == category.id,
                         onSelected: (_) => setState(() => _categoryId = category.id),
                       ),
@@ -741,7 +741,7 @@ class SplitRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          AppIcon(kind: glyphForKey(category.iconKey).kind, size: 18, color: AppColors.terracotta),
+          AppIcon(kind: glyphForKey(category.iconKey), size: 18, color: AppColors.terracotta),
           const SizedBox(width: 10),
           Expanded(child: Text(category.name, style: AppText.body(size: 14, weight: FontWeight.w600))),
           Text(
@@ -977,7 +977,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             size: 16,
                             useArabicDigits: ref.watch(displaySettingsProvider).useArabicDigits,
                           ),
-                          icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 20),
+                          icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 20),
                           onTap: () => _openEntry(entry.id),
                         );
                       },
@@ -1047,7 +1047,7 @@ class TransactionDetailSheet extends ConsumerWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 28, color: AppColors.terracotta),
+                AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 28, color: AppColors.terracotta),
                 const SizedBox(width: 12),
                 Expanded(child: Text(_entryTitle(entry), style: AppText.display(size: 20))),
                 AmountText(

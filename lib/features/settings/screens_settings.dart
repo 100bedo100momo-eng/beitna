@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -177,7 +178,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('اطلب قفل الفتح'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           maxLength: 6,
           decoration: const InputDecoration(hintText: 'ستة أرقام'),
         ),
@@ -482,7 +483,7 @@ class CategoryManager extends ConsumerWidget {
                 await store.upsertCategories([category.copyWith(archived: true)]);
               },
             ),
-            icon: AppIcon(kind: glyphForKey(category.iconKey).kind, size: 18),
+            icon: AppIcon(kind: glyphForKey(category.iconKey), size: 18),
           ),
       ],
     );

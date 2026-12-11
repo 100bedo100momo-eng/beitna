@@ -281,7 +281,7 @@ class GoalsScreen extends ConsumerWidget {
     if (amount == null || amount <= 0) return;
     final household = ref.read(householdSelectionProvider);
     final goal = Goal(
-      id: UuidV7.newId(),
+      id: UuidV7.next(),
       householdId: household ?? '',
       name: name,
       targetMinor: amount,
@@ -315,7 +315,7 @@ class GoalsScreen extends ConsumerWidget {
     final household = ref.read(householdSelectionProvider);
     if (household == null) return;
     final entry = LedgerEntry(
-      id: UuidV7.newId(),
+      id: UuidV7.next(),
       householdId: household,
       userId: ref.read(appUserProvider).valueOrNull?.userId ?? 'local',
       type: kind == 'deposit' ? EntryType.goalDeposit : EntryType.goalWithdrawal,
