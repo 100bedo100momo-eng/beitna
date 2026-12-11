@@ -44,9 +44,6 @@ android {
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
         multiDexEnabled = true
-        manifestPlaceholders = [
-            'appAuthRedirectScheme': 'baytna',
-        ]
     }
 
     signingConfigs {
