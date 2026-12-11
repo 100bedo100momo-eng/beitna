@@ -421,13 +421,13 @@ language sql
 immutable
 as $$
   with digest as (
-    select encode(sha1(p_namespace::bytea || convert_to(p_name, 'UTF8')), 'hex') as hex
+    select encode(sha1(decode(replace(p_namespace::text, '-', ''), 'hex') || convert_to(p_name, 'UTF8')), 'hex') as hex
   )
   select (
     substr(hex, 1, 12)
     || '5'
     || substr(hex, 14, 3)
-    || chr(ascii('8') + (((public.fn_hex_nibble(substr(hex, 17, 1)) >> 2) & 3)::int))
+    || substr('89ab', (public.fn_hex_nibble(substr(hex, 17, 1)) & 3) + 1, 1)
     || substr(hex, 18, 15)
   )::uuid as id
   from digest;
