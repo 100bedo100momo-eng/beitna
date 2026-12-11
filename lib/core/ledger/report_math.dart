@@ -111,6 +111,13 @@ MonthReport buildMonthReport({
       .where((e) => inWindow(e, startUtcMs: window.startUtcMs, endUtcMs: window.endUtcMs))
       .toList();
   final byId = {for (final entry in entries) entry.id: entry};
+  // Expenses corrected inside the window are already netted out of the totals;
+  // the lists below must leave them out too.
+  final reversedIds = <String>{
+    for (final e in inMonth)
+      if (e.type == EntryType.reversal && e.reversalOf != null) e.reversalOf!,
+  };
+  bool isLiveExpense(LedgerEntry e) => e.type == EntryType.expense && !reversedIds.contains(e.id);
 
   var deposits = 0;
   var expenses = 0;
@@ -231,12 +238,12 @@ MonthReport buildMonthReport({
   }
   spenders.sort((a, b) => b.spentMinor.compareTo(a.spentMinor));
 
-  final topExpenses = inMonth.where((e) => e.type == EntryType.expense).toList()
+  final topExpenses = inMonth.where(isLiveExpense).toList()
     ..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
   final top = topExpenses.take(10).toList();
 
   final perDay = <int, int>{};
-  for (final entry in inMonth.where((e) => e.type == EntryType.expense)) {
+  for (final entry in inMonth.where(isLiveExpense)) {
     final dayStart = cairoDayStart(entry.occurredAtMs);
     perDay[dayStart] = (perDay[dayStart] ?? 0) + entry.amountMinor;
   }
@@ -250,9 +257,9 @@ MonthReport buildMonthReport({
   }
 
   final exceptional =
-      inMonth.where((e) => e.exceptional && e.type == EntryType.expense).toList();
+      inMonth.where((e) => e.exceptional && isLiveExpense(e)).toList();
   final important =
-      inMonth.where((e) => e.important && e.type == EntryType.expense).toList();
+      inMonth.where((e) => e.important && isLiveExpense(e)).toList();
 
   return MonthReport(
     window: window,
