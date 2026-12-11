@@ -66,7 +66,7 @@ int offsetMinutesAt(int utcMs) {
   // The offset can only change at a transition; two passes are enough because
   // the transitions themselves are computed from the previous offset.
   for (var i = 0; i < 4; i++) {
-    final year = _cairoYear(utcMs + offset * 60000);
+    final year = _cairoYear(utcMs, offset);
     final start = _dstStartUtcMs(year) ?? _dstStartUtcMs(year - 1);
     final end = _dstEndUtcMs(year) ?? _dstEndUtcMs(year + 1);
     final inDst = (start != null && end != null) && utcMs >= start && utcMs < end;
@@ -82,7 +82,7 @@ bool isDaylightSaving(int utcMs) => offsetMinutesAt(utcMs) == summerOffsetMinute
 
 /// Converts a UTC instant into Cairo wall-clock parts.
 DateTime cairoDateTime(int utcMs) =>
-    DateTime.utc(utcMs).add(Duration(minutes: offsetMinutesAt(utcMs)));
+    DateTime.fromMillisecondsSinceEpoch(utcMs, isUtc: true).add(Duration(minutes: offsetMinutesAt(utcMs)));
 
 /// Converts Cairo wall-clock parts (`1970-01-01 00:00` semantics, no zone) into
 /// a UTC instant.
@@ -98,7 +98,10 @@ int cairoToUtcMs(int year, int month, int day, [int hour = 0, int minute = 0]) {
   return guess;
 }
 
-int _cairoYear(int utcMs) => cairoDateTime(utcMs).year;
+/// Calendar year of the Cairo wall clock for [utcMs] under [offsetMinutes].
+/// Takes the offset explicitly: calling [cairoDateTime] here would recurse.
+int _cairoYear(int utcMs, int offsetMinutes) =>
+    DateTime.fromMillisecondsSinceEpoch(utcMs + offsetMinutes * 60000, isUtc: true).year;
 
 /// `true` when [utcMs] is inside [window].
 bool isWithinWindow(MonthWindow window, int utcMs) =>
