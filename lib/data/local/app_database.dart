@@ -133,24 +133,8 @@ class AppDatabase {
     final names = result.columnNames;
     return [
       for (final row in result)
-        {for (var i = 0; i < names.length; i++) names[i]: row[i]},
+        {for (var i = 0; i < names.length; i++) names[i]: row[names[i]]},
     ];
-  }
-
-  /// Runs a SELECT that returns at most one row.
-  Map<String, Object?>? _queryOne(String sql, [List<Object?> params = const []]) {
-    final rows = query(sql, params);
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  void _exec(String sql, [List<Object?> params = const []]) {
-    db.execute(sql, params);
-    _changed();
-  }
-
-  void _execMany(String sql) {
-    db.exec(sql);
-    _changed();
   }
 
   /// Runs [body] inside one SQLite transaction.

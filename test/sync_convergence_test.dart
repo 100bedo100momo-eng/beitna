@@ -63,7 +63,7 @@ void main() {
   });
 
   test('idempotence: إعادة تطبيق العملية نفسها لا يغيّر الرصيد', () {
-    final entry = LedgerEntry(
+    final entry = const LedgerEntry(
       id: 'a',
       householdId: 'h',
       userId: 'u1',
@@ -82,7 +82,7 @@ void main() {
 
   test('outbox order follows the queue', () {
     final first = outboxForEntry(
-      LedgerEntry(
+      const LedgerEntry(
         id: 'a',
         householdId: 'h',
         userId: 'u1',
@@ -94,7 +94,7 @@ void main() {
       ),
     );
     final second = outboxForEntry(
-      LedgerEntry(
+      const LedgerEntry(
         id: 'b',
         householdId: 'h',
         userId: 'u1',
@@ -112,7 +112,7 @@ void main() {
 
   test('reconciliation is stable under row ordering', () {
     final entries = [
-      LedgerEntry(
+      const LedgerEntry(
         id: 'b',
         householdId: 'h',
         userId: 'u1',
@@ -122,7 +122,7 @@ void main() {
         createdAtDeviceMs: 1700000001000,
         tzOffsetMinutes: 120,
       ),
-      LedgerEntry(
+      const LedgerEntry(
         id: 'a',
         householdId: 'h',
         userId: 'u1',

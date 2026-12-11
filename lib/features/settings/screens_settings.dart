@@ -38,7 +38,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             _ProfileCard(user: user, household: household),
             const SizedBox(height: 12),
-            SectionLabel('المظهر'),
+            const SectionLabel('المظهر'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -69,7 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الأمان'),
+            const SectionLabel('الأمان'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -89,13 +89,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الفئات'),
+            const SectionLabel('الفئات'),
             if (household == null)
               const ListRow(title: 'لا يوجد بيت', subtitle: 'افتح البيت أولًا')
             else
               CategoryManager(household: household),
             const SizedBox(height: 16),
-            SectionLabel('الحدود والتنبيهات'),
+            const SectionLabel('الحدود والتنبيهات'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -109,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('النسخ الاحتياطي'),
+            const SectionLabel('النسخ الاحتياطي'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -128,7 +128,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('البيت'),
+            const SectionLabel('البيت'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -142,7 +142,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الحساب'),
+            const SectionLabel('الحساب'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -240,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       final map = Map<String, Object?>.from(jsonDecode(raw) as Map<String, Object?>);
       final entries = (map['entries'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((e) => LedgerEntry.fromJson(Map<String, Object?>.from(e)))
           .toList();
       await ref.read(storeProvider).upsertEntries(entries);
@@ -331,7 +331,7 @@ class _ProfileCard extends StatelessWidget {
 }
 
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text);
+  const SectionLabel(this.text, {super.key});
 
   final String text;
 
@@ -351,7 +351,7 @@ class SectionLabel extends StatelessWidget {
 }
 
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({
+  const SwitchRow({super.key,
     required this.label,
     required this.value,
     required this.onChanged,
@@ -391,7 +391,7 @@ class SwitchRow extends StatelessWidget {
 }
 
 class NumberRow extends StatelessWidget {
-  const NumberRow({
+  const NumberRow({super.key,
     required this.label,
     required this.value,
     required this.onChanged,

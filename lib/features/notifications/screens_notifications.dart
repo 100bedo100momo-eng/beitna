@@ -28,7 +28,7 @@ class NotificationsScreen extends ConsumerWidget {
               ListRow(
                 title: '$unread إشعارات جديدة',
                 subtitle: 'الضغط على إشعار يفتح العملية نفسها',
-                icon: AppIcon(kind: GlyphKind.bell, size: 20, color: AppColors.honey),
+                icon: const AppIcon(kind: GlyphKind.bell, size: 20, color: AppColors.honey),
               ),
             if (notifications.isEmpty)
               const EmptyState(
@@ -45,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
                       : Container(
                           width: 8,
                           height: 8,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.terracotta,
                             shape: BoxShape.circle,
                           ),

@@ -25,6 +25,7 @@ class Money {
   Money operator -(Money other) => Money(minor - other.minor);
   Money operator *(int factor) => Money(minor * factor);
   Money get negated => Money(-minor);
+  @override
   bool operator ==(Object other) => other is Money && other.minor == minor;
   bool operator <(Money other) => minor < other.minor;
   bool operator >(Money other) => minor > other.minor;

@@ -164,10 +164,10 @@ class JarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant JarPainter old) =>
-      old.fillRatio != fillRatio ||
-      old.coins != coins ||
-      old.pulse != pulse ||
+  bool shouldRepaint(covariant JarPainter oldDelegate) =>
+      oldDelegate.fillRatio != fillRatio ||
+      oldDelegate.coins != coins ||
+      oldDelegate.pulse != pulse ||
       old.low != low ||
       old.liquidColor != liquidColor;
 }

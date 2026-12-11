@@ -24,7 +24,7 @@ class _LockScreenRouteState extends ConsumerState<LockScreenRoute> {
     final theme = Theme.of(context);
     final controller = ref.read(lockControllerProvider.notifier);
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
+      backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -63,11 +63,11 @@ class _LockScreenRouteState extends ConsumerState<LockScreenRoute> {
                     runSpacing: 10,
                     children: [
                       for (final digit in ['1', '2', '3'])
-                        _Key('$digit', () => _buffer.write('$digit')),
+                        _Key(digit, () => _buffer.write(digit)),
                       for (final digit in ['4', '5', '6'])
-                        _Key('$digit', () => _buffer.write('$digit')),
+                        _Key(digit, () => _buffer.write(digit)),
                       for (final digit in ['7', '8', '9'])
-                        _Key('$digit', () => _buffer.write('$digit')),
+                        _Key(digit, () => _buffer.write(digit)),
                       _Key('', () => _buffer.clear(), icon: Icons.backspace_outlined),
                       _Key('0', () => _buffer.write('0')),
                       _Key(

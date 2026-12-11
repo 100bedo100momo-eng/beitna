@@ -105,7 +105,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               for (final entry in report.topExpenses.take(10))
                 ListRow(
                   title: entry.note ?? 'مصروف',
-                  subtitle: '${formatCairoDate(entry.occurredAtMs)}',
+                  subtitle: formatCairoDate(entry.occurredAtMs),
                   trailing: AmountText(minor: entry.amountMinor, size: 15),
                   icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 18),
                 ),
@@ -121,13 +121,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     title: 'امنح علامة «استثنائي»؟ ${suggestion.categoryName}',
                     subtitle: 'المبلغ ${formatMinor(suggestion.amountMinor)} مقابل متوسط الفئة ${formatMinor(suggestion.categoryAverageMinor)}',
                     trailing: Text('×${suggestion.ratio.toStringAsFixed(1)}', style: AppText.amount(size: 14, color: AppColors.honey)),
-                    icon: AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
+                    icon: const AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
                   ),
                 for (final entry in report.important)
                   ListRow(
                     title: entry.note ?? 'عملية مهمّة',
                     trailing: AmountText(minor: entry.amountMinor, size: 15),
-                    icon: AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
+                    icon: const AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
                   ),
               ],
               const SizedBox(height: 16),

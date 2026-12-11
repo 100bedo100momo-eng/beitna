@@ -34,7 +34,7 @@ class SettlementScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    AppIcon(kind: GlyphKind.scale, size: 26, color: AppColors.teal),
+                    const AppIcon(kind: GlyphKind.scale, size: 26, color: AppColors.teal),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -53,7 +53,7 @@ class SettlementScreen extends ConsumerWidget {
             if (household == null)
               const EmptyState(title: 'لا يوجد بيت', message: 'افتح البيت أولًا')
             else if (members.isEmpty)
-              EmptyState(
+              const EmptyState(
                 title: 'لا يوجد مستحق حتى الآن',
                 message: 'بمجرد أن يدفع أحد الزوجين مصروفًا من جيبه يظهر المستحق هنا.',
               )

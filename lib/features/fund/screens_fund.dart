@@ -4,7 +4,6 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/material.dart' hide Chip, Split;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -108,7 +107,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               Text('فاتورات قريبة', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
-              _BillsPreview(),
+              const _BillsPreview(),
               const SizedBox(height: 24),
               Text('آخر العمليات', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
@@ -252,7 +251,7 @@ String _entrySubtitle(LedgerEntry entry) {
   if (entry.type == EntryType.expense && entry.paymentSource == PaymentSource.pocket) {
     return 'من جيبي · $time';
   }
-  return '${category == null ? 'بدون فئة' : category} · $time';
+  return '${category ?? 'بدون فئة'} · $time';
 }
 
 /// لوحة أرقام رقمية مع تنسيق الآلاف.
@@ -299,11 +298,11 @@ class _NumericKeypadState extends State<NumericKeypad> {
           runSpacing: 8,
           children: [
             for (final digit in ['1', '2', '3'])
-              _Key('$digit', () => _press(digit)),
+              _Key(digit, () => _press(digit)),
             for (final digit in ['4', '5', '6'])
-              _Key('$digit', () => _press(digit)),
+              _Key(digit, () => _press(digit)),
             for (final digit in ['7', '8', '9'])
-              _Key('$digit', () => _press(digit)),
+              _Key(digit, () => _press(digit)),
             _Key('٬', () => _press(','), wide: false),
             _Key('0', () => _press('0')),
             _Key('', () => widget.onBackspace(), icon: Icons.backspace_outlined),
@@ -835,7 +834,7 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   final _search = TextEditingController();
   FeedFilter _filter = FeedFilter.all;
-  MonthWindow _window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
+  final MonthWindow _window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
   bool _showReversals = false;
 
   @override

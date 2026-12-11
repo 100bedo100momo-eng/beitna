@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('settlement returns pocket spending to the treasury', () {
-    final pocket = LedgerEntry(
+    final pocket = const LedgerEntry(
       id: 'b',
       householdId: 'h',
       userId: 'u1',
@@ -42,7 +42,7 @@ void main() {
   });
 
   test('reversal of a settlement restores the entitlement', () {
-    final pocket = LedgerEntry(
+    final pocket = const LedgerEntry(
       id: 'b',
       householdId: 'h',
       userId: 'u1',
@@ -67,7 +67,7 @@ void main() {
   });
 
   test('editing an expense produces a correction pair', () {
-    final original = LedgerEntry(
+    final original = const LedgerEntry(
       id: 'a',
       householdId: 'h',
       userId: 'u1',

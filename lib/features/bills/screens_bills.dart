@@ -99,7 +99,7 @@ class _PendingBills extends ConsumerWidget {
               ),
             ],
           ),
-          icon: AppIcon(kind: GlyphKind.receipt, size: 20),
+          icon: const AppIcon(kind: GlyphKind.receipt, size: 20),
         );
       },
     );
@@ -171,7 +171,7 @@ class _Templates extends ConsumerWidget {
               ),
             ],
           ),
-          icon: AppIcon(kind: GlyphKind.calendar, size: 20),
+          icon: const AppIcon(kind: GlyphKind.calendar, size: 20),
         );
       },
     );
@@ -249,7 +249,7 @@ Future<void> _editTemplate(
               if (dueMode == BillDueMode.dayOfMonth)
                 Row(
                   children: [
-                    Text('يوم'),
+                    const Text('يوم'),
                     Slider(
                       value: dueDay.toDouble(),
                       min: 1,
@@ -262,7 +262,7 @@ Future<void> _editTemplate(
                 ),
               Row(
                 children: [
-                  Text('تذكير قبل'),
+                  const Text('تذكير قبل'),
                   Slider(
                     value: remindDays.toDouble(),
                     min: 0,
@@ -271,7 +271,7 @@ Future<void> _editTemplate(
                     label: '$remindDays',
                     onChanged: (value) => setStateDialog(() => remindDays = value.round()),
                   ),
-                  Text('يوم'),
+                  const Text('يوم'),
                 ],
               ),
               DropdownButton<EstimateMode>(

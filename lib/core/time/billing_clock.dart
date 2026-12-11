@@ -211,7 +211,7 @@ bool isCurrentMonth(int year, int month) {
 /// Format helpers used by receipts and reports.
 String formatCairoDate(int utcMs, {bool useArabicDigits = false}) {
   final d = cairoDateTime(utcMs);
-  final monthNames = const [
+  const monthNames = [
     'يناير',
     'فبراير',
     'مارس',

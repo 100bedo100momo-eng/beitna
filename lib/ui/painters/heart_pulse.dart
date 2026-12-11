@@ -71,8 +71,8 @@ class HeartPulsePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant HeartPulsePainter old) =>
-      old.progress != progress || old.ring != ring;
+  bool shouldRepaint(covariant HeartPulsePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.ring != ring;
 }
 
 /// قلب صغير يستخدمه زرّ «حفظ» بعد التحفظ.

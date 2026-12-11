@@ -187,7 +187,7 @@ class _CategoryBudgets extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${formatMinor(budget.limitMinor)}',
+                    formatMinor(budget.limitMinor),
                     style: AppText.amount(size: 15, color: AppColors.terracotta),
                   ),
                 ],
@@ -350,11 +350,11 @@ class _GoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppIcon(kind: GlyphKind.jar, size: 22, color: AppColors.teal),
+              const AppIcon(kind: GlyphKind.jar, size: 22, color: AppColors.teal),
               const SizedBox(width: 10),
               Expanded(child: Text(goal.name, style: AppText.display(size: 18))),
               Text(
-                '${formatMinor(current)}',
+                formatMinor(current),
                 style: AppText.amount(size: 18, color: AppColors.teal),
               ),
             ],

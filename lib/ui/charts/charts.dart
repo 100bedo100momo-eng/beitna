@@ -364,6 +364,6 @@ class BalanceScalePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BalanceScalePainter old) =>
-      old.leftWeight != leftWeight || old.rightWeight != rightWeight;
+  bool shouldRepaint(covariant BalanceScalePainter oldDelegate) =>
+      oldDelegate.leftWeight != leftWeight || oldDelegate.rightWeight != rightWeight;
 }

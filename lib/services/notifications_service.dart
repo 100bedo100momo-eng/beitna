@@ -75,8 +75,8 @@ class LocalNotifications {
         id,
         title,
         body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
+        const NotificationDetails(
+          android: const AndroidNotificationDetails(
             'baytna_activity',
             'تحديثات بيتنا',
             channelDescription: 'عمليات الدفتر والتذكيرات',
@@ -107,8 +107,8 @@ class LocalNotifications {
         title,
         body,
         scheduled,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
+        const NotificationDetails(
+          android: const AndroidNotificationDetails(
             'baytna_reminders',
             'تذكيرات بيتنا',
             channelDescription: 'فاتورة قادمة أو ميزانية',
