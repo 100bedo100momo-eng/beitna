@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "بيتنا",
+    "slug": "beitna",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "baytna",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F2E8D5",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F2E8D5"
+    },
+    "android": {
+      "package": "com.baytna.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F2E8D5"
+      }
+    }
+  }
+}
