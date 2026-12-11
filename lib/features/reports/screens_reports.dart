@@ -112,6 +112,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   trailing: AmountText(minor: entry.amountMinor, size: 15),
                   icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 18),
                 ),
+              ],
               const SizedBox(height: 16),
               Text('استثنائي ومهم', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
@@ -151,7 +152,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 

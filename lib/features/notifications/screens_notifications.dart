@@ -108,7 +108,10 @@ class ReviewScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.op, style: AppText.body(size: 13, color: theme.colorScheme.onSurface.withOpacity(0.6))),
+                      Text(
+                        item.op,
+                        style: AppText.body(size: 13, color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         item.lastError ?? 'تعذّر إرسال العملية',
@@ -138,11 +141,10 @@ class ReviewScreen extends ConsumerWidget {
                   ),
                 );
               },
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 }
-echo written
