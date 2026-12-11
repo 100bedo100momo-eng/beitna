@@ -35,6 +35,30 @@ jobs:
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"
 
+  diag:
+    name: "تشخيص: ${{ matrix.dir }}"
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [lib/app, lib/core, lib/data, lib/services, lib/ui, lib/features/bills, lib/features/budgets, lib/features/fund, lib/features/notifications, lib/features/onboarding, lib/features/reports, lib/features/settings, lib/features/settlement, test, integration_test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: تهيئة الحزم
+        run: flutter pub get
+      - name: تحليل المجلد
+        shell: bash
+        run: |
+          dart analyze "${{ matrix.dir }}" > out.txt 2>&1 || true
+          grep -E '^\s*(error|warning|info) -' out.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
+          tail -1 out.txt
+
   apk:
     name: حزمة APK
     runs-on: ubuntu-latest
