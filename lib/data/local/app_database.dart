@@ -67,7 +67,7 @@ class AppDatabase {
   static String inMemoryPath() => ':memory:';
 
   void _readUserVersion() {
-    final rows = _query('PRAGMA user_version;');
+    final rows = query('PRAGMA user_version;');
     _userVersion = rows.isEmpty ? 0 : (rows.first.values.first as int);
   }
 
@@ -106,7 +106,7 @@ class AppDatabase {
   // Query helpers
   // ---------------------------------------------------------------------------
 
-  List<Map<String, Object?>> _query(String sql, [List<Object?> params = const []]) {
+  List<Map<String, Object?>> query(String sql, [List<Object?> params = const []]) {
     final statement = db.prepare(sql);
     try {
       if (params.isNotEmpty) statement.bind(params);
@@ -126,7 +126,7 @@ class AppDatabase {
 
   /// Runs a SELECT that returns at most one row.
   Map<String, Object?>? _queryOne(String sql, [List<Object?> params = const []]) {
-    final rows = _query(sql, params);
+    final rows = query(sql, params);
     return rows.isEmpty ? null : rows.first;
   }
 
@@ -182,7 +182,7 @@ class AppDatabase {
     Future<void> refresh() async {
       if (disposed) return;
       try {
-        final rows = _query(sql, params);
+        final rows = query(sql, params);
         if (!disposed && !controller.isClosed) controller.add(rows);
       } on Object catch (_) {
         // A query must never crash the UI; the next change retries.
@@ -218,11 +218,11 @@ class AppDatabase {
   }
 
   /// Full-text-ish search over ledger notes and categories.
-  List<Map<String, Object?>> searchLedger(String householdId, String query) {
-    final term = query.trim();
+  List<Map<String, Object?>> searchLedger(String householdId, String searchTerm) {
+    final term = searchTerm.trim();
     if (term.isEmpty) return [];
     final pattern = '%${term.replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-    return _query(
+    return query(
       "SELECT * FROM ledger WHERE household_id = ? AND "
       "(note LIKE ? ESCAPE '\\' OR category_id IN "
       "(SELECT id FROM categories WHERE household_id = ? AND name LIKE ? ESCAPE '\\')) "

@@ -5,9 +5,9 @@
 /// locally, `server_received_at` left `null` until the server answers.
 library;
 
-import 'ids/uuid_v7.dart';
-import 'models.dart';
-import 'money.dart';
+import '../ids/uuid_v7.dart';
+import '../models/models.dart';
+import '../money.dart';
 
 int nowUtcMs() => DateTime.now().millisecondsSinceEpoch;
 

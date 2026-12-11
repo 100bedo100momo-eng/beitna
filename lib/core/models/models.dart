@@ -7,8 +7,8 @@
 /// mapping auditable.
 library;
 
-import 'money.dart';
-import 'split_math.dart';
+import '../money.dart';
+import '../ledger/split_math.dart';
 
 /// How a ledger row affects the household balance.
 enum EntryType {

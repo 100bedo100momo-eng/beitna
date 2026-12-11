@@ -6,7 +6,7 @@ library;
 
 import 'dart:convert';
 
-import '../models/models.dart';
+import '../../core/models/models.dart';
 import 'app_database.dart';
 
 class LocalStore {
@@ -27,7 +27,7 @@ class LocalStore {
       .map((rows) => rows.map(_entryFromRow).toList());
 
   Future<List<LedgerEntry>> entries(String householdId) async {
-    final rows = db._query(
+    final rows = db.query(
       'SELECT * FROM ledger WHERE household_id = ? '
       'ORDER BY occurred_at_ms ASC, id ASC',
       [householdId],
@@ -140,6 +140,14 @@ class LocalStore {
   // ---------------------------------------------------------------------------
   // Bills and templates
   // ---------------------------------------------------------------------------
+
+  Future<List<Bill>> bills(String householdId) async {
+    final rows = db.query(
+      'SELECT * FROM bills WHERE household_id = ? ORDER BY due_at_ms ASC',
+      [householdId],
+    );
+    return rows.map(_billFromRow).toList();
+  }
 
   Stream<List<Bill>> watchBills(String householdId) => db
       .watchQuery('SELECT * FROM bills WHERE household_id = ? ORDER BY due_at_ms ASC', [householdId])
@@ -399,7 +407,7 @@ class LocalStore {
   }
 
   Future<List<OutboxItem>> pendingOutbox({int limit = 500}) async {
-    final rows = db._query(
+    final rows = db.query(
       'SELECT * FROM outbox WHERE state = ? AND next_attempt_at_ms <= ? '
       'ORDER BY created_at_ms ASC, id ASC LIMIT ?',
       ['pending', DateTime.now().millisecondsSinceEpoch, limit],
@@ -408,7 +416,7 @@ class LocalStore {
   }
 
   Future<OutboxItem?> nextOutboxItem() async {
-    final rows = db._query(
+    final rows = db.query(
       'SELECT * FROM outbox WHERE state = ? AND next_attempt_at_ms <= ? '
       'ORDER BY created_at_ms ASC, id ASC LIMIT 1',
       ['pending', DateTime.now().millisecondsSinceEpoch],
@@ -538,7 +546,7 @@ class LocalStore {
   }
 
   Future<List<PendingUndo>> expiredUndos() async {
-    final rows = db._query(
+    final rows = db.query(
       'SELECT * FROM pending_undo WHERE expires_at_ms <= ? ORDER BY created_at_ms ASC',
       [DateTime.now().millisecondsSinceEpoch],
     );

@@ -6,8 +6,8 @@ library;
 
 import 'dart:math';
 
-import 'models.dart';
-import 'time/billing_clock.dart';
+import '../models/models.dart';
+import '../time/billing_clock.dart';
 
 /// One line of the "who spent the most" ranking.
 class SpenderRank {
@@ -354,3 +354,21 @@ int cairoDayStart(int utcMs) => cairoToUtcMs(
       cairoDateTime(utcMs).month,
       cairoDateTime(utcMs).day,
     );
+
+/// CSV export of one month, built locally (decision 32). Amounts are integer
+/// piastres (decision 16), and category names are always quoted so commas in
+/// names cannot break the columns.
+String monthReportCsv(MonthReport report, [String? monthLabel]) {
+  String cell(String value) => '"${value.replaceAll('"', '""')}"';
+  final buffer = StringBuffer()
+    ..writeln('التصنيف,المبلغ (قرش),عدد البنود,الشهر السابق (قرش)');
+  for (final category in report.categories) {
+    buffer.writeln(
+      '${cell(category.name)},${category.totalMinor},${category.count},${category.previousMinor}',
+    );
+  }
+  if (monthLabel != null) {
+    buffer.writeln('${cell('الشهر')},${cell(monthLabel)}');
+  }
+  return buffer.toString();
+}

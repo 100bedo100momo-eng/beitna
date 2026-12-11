@@ -2,8 +2,8 @@
 /// ويُرسَل لاحقًا بالترتيب نفسه.
 library;
 
-import 'ids/uuid_v7.dart';
-import '../models/models.dart';
+import '../../core/ids/uuid_v7.dart';
+import '../../core/models/models.dart';
 
 /// الأسماء المنطقية للعمليات التي يفهمها `apply_operation` في schema.sql.
 class OutboxOp {

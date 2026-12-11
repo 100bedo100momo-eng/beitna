@@ -20,8 +20,8 @@
 /// "applied" to the original row: the ledger stays append-only.
 library;
 
-import 'money.dart';
-import 'models.dart';
+import '../money.dart';
+import '../models/models.dart';
 
 /// Treasury balance in piastres.
 int householdBalance(List<LedgerEntry> entries) {

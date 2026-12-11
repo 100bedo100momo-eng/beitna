@@ -226,7 +226,7 @@ String formatCairoDate(int utcMs, {bool useArabicDigits = false}) {
     'ديسمبر',
   ];
   final month = monthNames[d.month - 1];
-  final day = useArabicDigits ? _arabic(int(d.day)) : '${d.day}'.padLeft(2, '0');
+  final day = useArabicDigits ? _arabic(d.day) : '${d.day}'.padLeft(2, '0');
   return '$day $month';
 }
 
@@ -253,7 +253,7 @@ String monthKeyOf(int utcMs) => monthWindowFor(utcMs).key;
 String formatOffset(int utcMs) {
   final minutes = offsetMinutesAt(utcMs);
   final sign = minutes < 0 ? '-' : '+';
-  final abs = minutes.abs;
+  final abs = minutes.abs();
   final hours = abs ~/ 60;
   final mins = abs % 60;
   return '$sign${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}';

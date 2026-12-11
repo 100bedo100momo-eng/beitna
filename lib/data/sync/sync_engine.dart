@@ -14,11 +14,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../models/models.dart';
+import '../../core/models/models.dart';
 import '../remote/backend.dart';
 import '../remote/remote_household.dart';
 import 'outbox_builder.dart';
-import 'sync_policy.dart';
+import '../../core/sync/sync_policy.dart';
 import '../../core/ids/uuid_v7.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/sync/reconciliation.dart';
