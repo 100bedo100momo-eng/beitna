@@ -24,15 +24,16 @@ jobs:
           cache: true
 
       - name: تهيئة الحزم
-        run: flutter pub get
+        shell: bash
+        run: flutter pub get > pub.txt 2>&1 || { head -40 pub.txt | while IFS= read -r l; do echo "::error::PUBGET ${l//%/%25}"; done; exit 1; }
 
       - name: تحليل
         shell: bash
         run: |
           dart analyze --fatal-infos > analyze.txt 2>&1
           status=$?
-          grep -E '^\s*(error|warning|info) -' analyze.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
-          tail -3 analyze.txt
+          echo "exit=$status"
+          head -48 analyze.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
           exit $status
 
       - name: اختبارات الوحدات
@@ -57,13 +58,14 @@ jobs:
           channel: stable
           cache: true
       - name: تهيئة الحزم
-        run: flutter pub get
+        shell: bash
+        run: flutter pub get > pub.txt 2>&1 || { head -40 pub.txt | while IFS= read -r l; do echo "::error::PUBGET ${l//%/%25}"; done; exit 1; }
       - name: تحليل المجلد
         shell: bash
         run: |
           dart analyze "${{ matrix.dir }}" > out.txt 2>&1 || true
-          grep -E '^\s*(error|warning|info) -' out.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
-          tail -1 out.txt
+          echo "lines=$(wc -l < out.txt)"
+          head -48 out.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
 
   apk:
     name: حزمة APK
@@ -81,7 +83,8 @@ jobs:
           cache: true
 
       - name: تهيئة الحزم
-        run: flutter pub get
+        shell: bash
+        run: flutter pub get > pub.txt 2>&1 || { head -40 pub.txt | while IFS= read -r l; do echo "::error::PUBGET ${l//%/%25}"; done; exit 1; }
 
       - name: بناء التجميقي
         run: flutter build apk --debug
