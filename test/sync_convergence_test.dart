@@ -63,7 +63,7 @@ void main() {
   });
 
   test('idempotence: إعادة تطبيق العملية نفسها لا يغيّر الرصيد', () {
-    final entry = const LedgerEntry(
+    const entry = LedgerEntry(
       id: 'a',
       householdId: 'h',
       userId: 'u1',

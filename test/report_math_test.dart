@@ -65,7 +65,7 @@ void main() {
   });
 
   test('exceptional and important lists are separated', () {
-    final window = const MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,
@@ -90,7 +90,7 @@ void main() {
   });
 
   test('busiest day is the most expensive Cairo day', () {
-    final window = const MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,
@@ -114,7 +114,7 @@ void main() {
   });
 
   test('category CSV rows are stable and quoted', () {
-    final window = const MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,

@@ -76,14 +76,14 @@ class LocalNotifications {
         title,
         body,
         const NotificationDetails(
-          android: const AndroidNotificationDetails(
+          android: AndroidNotificationDetails(
             'baytna_activity',
             'تحديثات بيتنا',
             channelDescription: 'عمليات الدفتر والتذكيرات',
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: const DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(),
         ),
         payload: payload,
       );
@@ -108,14 +108,14 @@ class LocalNotifications {
         body,
         scheduled,
         const NotificationDetails(
-          android: const AndroidNotificationDetails(
+          android: AndroidNotificationDetails(
             'baytna_reminders',
             'تذكيرات بيتنا',
             channelDescription: 'فاتورة قادمة أو ميزانية',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
           ),
-          iOS: const DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:

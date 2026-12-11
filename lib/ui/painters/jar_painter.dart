@@ -168,6 +168,6 @@ class JarPainter extends CustomPainter {
       oldDelegate.fillRatio != fillRatio ||
       oldDelegate.coins != coins ||
       oldDelegate.pulse != pulse ||
-      old.low != low ||
-      old.liquidColor != liquidColor;
+      oldDelegate.low != low ||
+      oldDelegate.liquidColor != liquidColor;
 }

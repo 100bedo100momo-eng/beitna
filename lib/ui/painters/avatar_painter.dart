@@ -67,8 +67,8 @@ class AvatarPainter extends CustomPainter {
       oldDelegate.leftColor != leftColor ||
       oldDelegate.rightColor != rightColor ||
       oldDelegate.leftHair != leftHair ||
-      old.rightHair != rightHair ||
-      old.overlap != overlap;
+      oldDelegate.rightHair != rightHair ||
+      oldDelegate.overlap != overlap;
 }
 
 /// بطاقة شخصية: صورة مجرّدة + اسم + دور.
