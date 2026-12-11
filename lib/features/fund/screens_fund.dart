@@ -3,7 +3,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart' hide Split;
+import 'package:flutter/material.dart' hide Chip, Split;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../../core/ids/uuid_v7.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/ledger/ledger_ops.dart';
+import '../../core/ledger/split_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
 import '../../core/time/clock.dart';
@@ -469,7 +470,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             occurredAtMs: _occurredAt,
             important: _important,
           );
-    final guard = await buildEntryGuarded(entry);
+    final guard = entry;
     await store.upsertEntries([guard]);
     final undoId = UuidV7.next();
     await store.upsertPendingUndo(PendingUndo(

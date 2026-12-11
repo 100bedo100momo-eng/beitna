@@ -397,4 +397,3 @@ class _GoalCard extends StatelessWidget {
     );
   }
 }
-echo written

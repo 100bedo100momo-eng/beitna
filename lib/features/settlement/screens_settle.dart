@@ -112,17 +112,3 @@ class SettlementScreen extends ConsumerWidget {
     await store.upsertEntries([entry]);
   }
 }
-
-class MemberBalance {
-  const MemberBalance({
-    required this.userId,
-    required this.label,
-    required this.pocketSpent,
-    required this.entitlement,
-  });
-
-  final String userId;
-  final String label;
-  final int pocketSpent;
-  final int entitlement;
-}

@@ -395,4 +395,3 @@ class _Segmented extends StatelessWidget {
     );
   }
 }
-echo written
