@@ -54,7 +54,15 @@ jobs:
         run: flutter pub get
 
       - name: بناء التجميقي
-        run: flutter build apk --debug
+        shell: bash
+        run: |
+          s=0
+          flutter build apk --debug > build.txt 2>&1 || s=$?
+          grep -inE "error|exception|fail|could not|what went wrong|not found|unsupported|incompatible|requires|minSdk|gradle" build.txt | tail -n 25 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > errs.txt
+          echo "::error::EXIT=$s $(head -c 3500 errs.txt)"
+          tail -n 12 build.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > tail.txt
+          echo "::error::TAIL $(head -c 3500 tail.txt)"
+          exit $s
 
       - name: توقيع الإصدار (اختياري)
         if: ${{ env.HAS_KEYSTORE == 'true' }}
