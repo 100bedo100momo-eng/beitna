@@ -30,8 +30,8 @@ jobs:
       - name: تحليل
         shell: bash
         run: |
-          dart analyze --fatal-infos > analyze.txt 2>&1
-          status=$?
+          status=0
+          dart analyze --fatal-infos > analyze.txt 2>&1 || status=$?
           echo "exit=$status"
           echo "::error::DBG exit=$status bytes=$(wc -c < analyze.txt) lines=$(wc -l < analyze.txt) dart=$(dart --version 2>&1 | head -1)"
           head -48 analyze.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
@@ -40,8 +40,8 @@ jobs:
       - name: اختبارات الوحدات
         shell: bash
         run: |
-          flutter test -r expanded --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > test.txt 2>&1
-          s=$?
+          s=0
+          flutter test -r expanded --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > test.txt 2>&1 || s=$?
           echo "test_exit=$s"
           grep -E '\[E\]|Expected|Actual|Exception|Error|error:|Which|test/|lib/|Some tests|All tests' test.txt | head -48 | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
           tail -3 test.txt | while IFS= read -r l; do echo "::error::TAIL ${l//%/%25}"; done
