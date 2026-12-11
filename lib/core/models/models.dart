@@ -132,7 +132,7 @@ class LedgerEntry {
   List<Split> get effectiveSplits {
     if (splits.isNotEmpty) return splits;
     if (categoryId != null && categoryId!.isNotEmpty) {
-      return [Split(categoryId: categoryId!, amountMinor: amountMinor.abs)];
+      return [Split(categoryId: categoryId!, amountMinor: amountMinor.abs())];
     }
     return const [];
   }
@@ -140,7 +140,7 @@ class LedgerEntry {
   bool get hasAttachment => attachmentPath != null && attachmentPath!.isNotEmpty;
 
   /// Absolute value; used for totals and display.
-  int get magnitude => amountMinor.abs;
+  int get magnitude => amountMinor.abs();
 
   Map<String, Object?> toJson() => {
         'id': id,

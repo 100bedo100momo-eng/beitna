@@ -173,7 +173,7 @@ bool isCorrectionOf(LedgerEntry entry, LedgerEntry original) =>
 String describeCorrection(LedgerEntry reversal, LedgerEntry replacement) {
   final category = replacement.categoryId ?? '';
   final amount = Money(replacement.amountMinor).abs;
-  return 'عدّلت عملية من ${Money(reversal.amountMinor).abs} جنيه لـ '
+  return 'عدّلت عملية من ${Money(reversal.amountMinor).abs.minor} جنيه لـ '
       '${amount.minor} جنيه';
 }
 

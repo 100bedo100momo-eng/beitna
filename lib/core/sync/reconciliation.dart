@@ -10,6 +10,8 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import '../models/models.dart';
+
 /// How far back a pull looks, in milliseconds, relative to the last known
 /// `server_received_at`.
 const int pullOverlapWindowMs = 5 * 60 * 1000;
@@ -36,7 +38,7 @@ String canonicalEntryLine(LedgerEntry entry) {
     entry.occurredAtMs.toString(),
     entry.categoryId ?? '',
     entry.paymentSource.name,
-    entry.status,
+    entry.status.name,
     entry.reversalOf ?? '',
     entry.billId ?? '',
     entry.goalId ?? '',

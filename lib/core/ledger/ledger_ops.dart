@@ -8,6 +8,7 @@ library;
 import '../ids/uuid_v7.dart';
 import '../models/models.dart';
 import '../money.dart';
+import 'split_math.dart';
 
 int nowUtcMs() => DateTime.now().millisecondsSinceEpoch;
 
@@ -137,8 +138,8 @@ List<LedgerEntry> editEntries(
   String? note,
   List<Split> splits = const [],
   int? occurredAtMs,
-  bool exceptional,
-  bool important,
+  bool exceptional = false,
+  bool important = false,
 }) {
   final reversal = reversalOf(original);
   final replacement = LedgerEntry(
@@ -173,7 +174,7 @@ List<LedgerEntry> editEntries(
 }
 
 /// Amount of [entry] as a non-negative number for display.
-int displayAmount(LedgerEntry entry) => entry.amountMinor.abs;
+int displayAmount(LedgerEntry entry) => entry.amountMinor.abs();
 
 /// Convenience used by widgets: `Money` of a row.
 Money moneyOf(LedgerEntry entry) => Money(entry.amountMinor);
