@@ -27,19 +27,22 @@ jobs:
         run: flutter pub get 2>&1 | tee /tmp/pub.txt
         shell: bash
 
-      - name: تشخيص فشل pub get (مؤقت)
-        if: failure()
-        run: |
-          python3 -c "import sys;t=open('/tmp/pub.txt',encoding='utf-8',errors='replace').read()[-6000:];t=t.replace('%','%25').replace('\r','').replace('\n','%0A');print('::error::'+t)"
-
       - name: تحليل
-        run: dart analyze --fatal-infos
+        shell: bash
+        run: dart analyze --fatal-infos 2>&1 | tee /tmp/analyze.txt
 
       - name: اختبارات الوحدات
-        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
+        shell: bash
+        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy 2>&1 | tee /tmp/test.txt
 
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"
+
+      - name: تشخيص فشل الخطوات (مؤقت)
+        if: failure()
+        shell: bash
+        run: |
+          for f in /tmp/pub.txt /tmp/analyze.txt /tmp/test.txt; do [ -f "$f" ] && python3 -c "import sys;t=open(sys.argv[1],encoding='utf-8',errors='replace').read();t=t[-5000:];t=t.replace('%','%25').replace('\r','').replace('\n','%0A');print('::error::'+sys.argv[1]+' '+t)" "$f"; done
 
   apk:
     name: حزمة APK
