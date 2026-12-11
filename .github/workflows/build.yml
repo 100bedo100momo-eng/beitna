@@ -33,6 +33,7 @@ jobs:
           dart analyze --fatal-infos > analyze.txt 2>&1
           status=$?
           echo "exit=$status"
+          echo "::error::DBG exit=$status bytes=$(wc -c < analyze.txt) lines=$(wc -l < analyze.txt) dart=$(dart --version 2>&1 | head -1)"
           head -48 analyze.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
           exit $status
 
