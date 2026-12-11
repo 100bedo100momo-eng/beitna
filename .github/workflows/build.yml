@@ -27,66 +27,10 @@ jobs:
         run: flutter pub get
 
       - name: تحليل
-        continue-on-error: true
-        run: dart analyze --fatal-infos > /tmp/analyze.txt 2>&1 || true
-
-      - name: تشخيص مؤقت
-        if: always()
-        shell: bash
-        run: |
-          echo "::warning::ERRCOUNT $(X) WARNCOUNT $(grep -c ' warning - ' /tmp/analyze.txt)"
-
-      - name: تشخيص أخطاء 1 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '1,10p' | while IFS= read -r l; do echo "::warning::E1 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 2 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '11,20p' | while IFS= read -r l; do echo "::warning::E11 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 3 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '21,30p' | while IFS= read -r l; do echo "::warning::E21 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 4 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '31,40p' | while IFS= read -r l; do echo "::warning::E31 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 5 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '41,50p' | while IFS= read -r l; do echo "::warning::E41 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 6 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '51,60p' | while IFS= read -r l; do echo "::warning::E51 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 7 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '61,70p' | while IFS= read -r l; do echo "::warning::E61 ${l//%/%25}"; done
-
-      - name: تشخيص أخطاء 8 (مؤقت)
-        if: always()
-        shell: bash
-        run: |
-          grep -E ' error - ' /tmp/analyze.txt | sed -n '71,80p' | while IFS= read -r l; do echo "::warning::E71 ${l//%/%25}"; done
+        run: dart analyze --fatal-infos
 
       - name: اختبارات الوحدات
-        continue-on-error: true
-        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > /tmp/test.txt 2>&1 || true
+        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
 
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"
