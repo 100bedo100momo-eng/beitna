@@ -6,13 +6,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
-import '../../core/time/billing_clock.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/design_system/tokens.dart';
@@ -33,7 +30,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = ref.watch(appUserProvider).valueOrNull;
     final settings = ref.watch(displaySettingsProvider);
     final lock = ref.watch(lockControllerProvider);
-    final store = ref.watch(storeProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
       body: SafeArea(
@@ -242,7 +238,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final map = Map<String, Object?>.from(jsonDecode(raw) as Map);
+      final map = Map<String, Object?>.from(jsonDecode(raw) as Map<String, Object?>);
       final entries = (map['entries'] as List? ?? const [])
           .whereType<Map>()
           .map((e) => LedgerEntry.fromJson(Map<String, Object?>.from(e)))
@@ -275,7 +271,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _about(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('عن بيتنا'),

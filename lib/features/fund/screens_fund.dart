@@ -15,10 +15,8 @@ import '../../core/ledger/ledger_ops.dart';
 import '../../core/ledger/split_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../core/time/clock.dart';
 import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/painters/jar_painter.dart';
@@ -431,8 +429,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       return;
     }
     final store = ref.read(storeProvider);
-    final categories =
-        ref.watch(categoriesProvider(household)).valueOrNull ?? const <Category>[];
     if (_isExpense && !_splits && _categoryId == null) {
       _snack('اختر فئة العملية');
       return;
@@ -448,7 +444,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _snack('مجموع الفئات لازم يساوي المبلغ');
       return;
     }
-    final now = DateTime.now();
     final entry = _isExpense
         ? expenseEntry(
             householdId: household,
@@ -890,7 +885,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   }
 
   void _openEntry(String id) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -900,8 +895,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final visible = _apply(entries);
 

@@ -3,14 +3,12 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/design_system/tokens.dart';
@@ -22,7 +20,6 @@ class BudgetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
@@ -165,7 +162,6 @@ class _CategoryBudgets extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final store = ref.watch(storeProvider);
     final budgets = ref.watch(budgetsProvider(household)).valueOrNull ?? const <Budget>[];
     final categories = ref.watch(categoriesProvider(household)).valueOrNull ?? const <Category>[];
     final categoryBudgets = budgets.where((b) => b.scope == 'category').toList();
@@ -346,7 +342,6 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ratio = goal.targetMinor <= 0 ? 0.0 : (current / goal.targetMinor).clamp(0.0, 1.0);
     final remaining = goal.targetMinor - current;
     return SurfaceCard(

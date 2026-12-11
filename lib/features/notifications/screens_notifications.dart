@@ -3,12 +3,10 @@ library;
 
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/design_system/tokens.dart';
@@ -18,7 +16,6 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final notifications = ref.watch(notificationsProvider).valueOrNull ?? const <Notification>[];
     final unread = notifications.where((n) => n.readAtMs == null).length;
     return Scaffold(

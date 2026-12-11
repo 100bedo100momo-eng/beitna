@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/ledger/ledger_math.dart';
 import '../core/models/models.dart';
 import '../core/time/billing_clock.dart';
-import '../data/local/app_database.dart';
 import '../data/local/local_store.dart';
 import 'database_holder.dart';
 import '../ui/design_system/tokens.dart' show DisplaySettings;

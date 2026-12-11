@@ -8,7 +8,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../design_system/tokens.dart';
 
 /// أنواع الأيقونات المستخدمة في الواجهة والفئات.
 enum GlyphKind {
@@ -219,7 +218,6 @@ class _GlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fill = Paint()..color = color;
-    final rect = Rect.fromLTWH(0, 0, 24, 24);
 
     switch (kind) {
       case GlyphKind.wallet:
