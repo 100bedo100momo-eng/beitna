@@ -37,7 +37,14 @@ jobs:
           exit $status
 
       - name: اختبارات الوحدات
-        run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
+        shell: bash
+        run: |
+          flutter test -r expanded --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy > test.txt 2>&1
+          s=$?
+          echo "test_exit=$s"
+          grep -E '\[E\]|Expected|Actual|Exception|Error|error:|Which|test/|lib/|Some tests|All tests' test.txt | head -48 | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
+          tail -3 test.txt | while IFS= read -r l; do echo "::error::TAIL ${l//%/%25}"; done
+          exit $s
 
       - name: اختبارات التكامل (على محاكي)
         run: flutter test integration_test -d emulator-5554 || echo "لا يوجد محاكي مُغلَق؛ تُتخطّى اختبارات الجهاز"
