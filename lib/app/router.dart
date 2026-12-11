@@ -16,7 +16,9 @@ import '../features/onboarding/screens_onboarding.dart';
 import '../features/pairing/screens_pairing.dart';
 import '../features/reports/screens_reports.dart';
 import '../features/settlement/screens_settle.dart';
+import '../features/settings/screens_lock.dart';
 import '../features/settings/screens_settings.dart';
+import '../services/auth_controller.dart';
 import '../services/lock_controller.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {

@@ -51,6 +51,12 @@ class AppSpacing {
   static const double xxl = 32;
   static const double page = 20;
 
+  static const double radiusSm = 8;
+  static const double radiusMd = 12;
+  static const double radiusLg = 16;
+  static const double radiusPill = 999;
+  static const double tapTarget = 48;
+
   static const double radiusSm = 10;
   static const double radiusMd = 16;
   static const double radiusLg = 22;

@@ -45,7 +45,7 @@ void main() {
   });
 
   tearDown(() async {
-    database.db.close();
+    database.db.dispose();
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
@@ -137,7 +137,7 @@ void main() {
     expect(pendingBefore, 1);
 
     // محاكاة تحديث التطبيق: إغلاق قاعدة البيانات وفتحها مرة أخرى.
-    database.db.close();
+    database.db.dispose();
     final reopened = await AppDatabase.open(
       filePath: '${temp.path}/ledger.db',
     );
@@ -148,7 +148,7 @@ void main() {
     expect(after.first.id, before.first.id);
     expect(after.first.amountMinor, 240);
     expect(pendingAfter, 1);
-    reopened.db.close();
+    reopened.db.dispose();
     database = reopened;
   });
 

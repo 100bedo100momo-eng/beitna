@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/deep_links.dart';
+import '../services/auth_controller.dart';
 import '../services/lock_controller.dart';
 import '../ui/design_system/theme.dart';
+import '../ui/design_system/tokens.dart';
 import '../ui/design_system/typography.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -43,7 +45,7 @@ class BaytnaApp extends ConsumerWidget {
           ),
           child: DeepLinkBridge(
             child: _LockOverlay(
-              locked: lock.isLocked,
+              locked: lock,
               child: child ?? const SizedBox.shrink(),
             ),
           ),

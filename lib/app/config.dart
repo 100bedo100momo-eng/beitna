@@ -19,7 +19,7 @@ class AppConfig {
     defaultValue: false,
   );
 
-  bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+  static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   /// الرابط العلني للتحديثات (GitHub Releases).
   static const String updatesUrl = String.fromEnvironment(

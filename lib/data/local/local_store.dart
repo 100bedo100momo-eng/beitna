@@ -63,7 +63,7 @@ class LocalStore {
       );
       try {
         for (final entry in entries) {
-          statement.bind([
+          statement.execute([
             entry.id,
             entry.householdId,
             entry.userId,
@@ -89,7 +89,6 @@ class LocalStore {
             entry.imageHash,
             jsonEncode([for (final s in entry.splits) s.toJson()]),
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -120,7 +119,7 @@ class LocalStore {
       );
       try {
         for (final category in categories) {
-          statement.bind([
+          statement.execute([
             category.id,
             category.householdId,
             category.name,
@@ -129,7 +128,6 @@ class LocalStore {
             category.kind.name,
             category.archived ? 1 : 0,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -166,7 +164,7 @@ class LocalStore {
       );
       try {
         for (final bill in bills) {
-          statement.bind([
+          statement.execute([
             bill.id,
             bill.householdId,
             bill.templateId,
@@ -181,7 +179,6 @@ class LocalStore {
             bill.version,
             bill.createdAtMs,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -208,7 +205,7 @@ class LocalStore {
       );
       try {
         for (final template in templates) {
-          statement.bind([
+          statement.execute([
             template.id,
             template.householdId,
             template.name,
@@ -224,7 +221,6 @@ class LocalStore {
             template.archived ? 1 : 0,
             template.updatedAtMs,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -250,7 +246,7 @@ class LocalStore {
       );
       try {
         for (final budget in budgets) {
-          statement.bind([
+          statement.execute([
             budget.householdId,
             budget.scope,
             budget.categoryId,
@@ -258,7 +254,6 @@ class LocalStore {
             budget.version,
             budget.updatedAtMs,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -281,7 +276,7 @@ class LocalStore {
       );
       try {
         for (final goal in goals) {
-          statement.bind([
+          statement.execute([
             goal.id,
             goal.householdId,
             goal.name,
@@ -291,7 +286,6 @@ class LocalStore {
             goal.archived ? 1 : 0,
             goal.iconKey,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -317,7 +311,7 @@ class LocalStore {
       );
       try {
         for (final comment in comments) {
-          statement.bind([
+          statement.execute([
             comment.id,
             comment.entryId,
             comment.authorId,
@@ -325,7 +319,6 @@ class LocalStore {
             comment.createdAtMs,
             comment.serverReceivedAtMs,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -358,7 +351,7 @@ class LocalStore {
       );
       try {
         for (final notification in notifications) {
-          statement.bind([
+          statement.execute([
             notification.id,
             notification.householdId,
             notification.recipientId,
@@ -373,7 +366,6 @@ class LocalStore {
             notification.silent ? 1 : 0,
             notification.scheduledForMs,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();
@@ -398,7 +390,7 @@ class LocalStore {
       );
       try {
         for (final item in items) {
-          statement.bind([
+          statement.execute([
             item.id,
             item.op,
             item.payload,
@@ -408,7 +400,6 @@ class LocalStore {
             item.state,
             item.lastError,
           ]);
-          statement.step();
         }
       } finally {
         statement.dispose();

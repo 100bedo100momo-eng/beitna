@@ -130,21 +130,12 @@ class AppDatabase {
   // ---------------------------------------------------------------------------
 
   List<Map<String, Object?>> query(String sql, [List<Object?> params = const []]) {
-    final statement = db.prepare(sql);
-    try {
-      if (params.isNotEmpty) statement.bind(params);
-      final rows = <Map<String, Object?>>[];
-      while (statement.step()) {
-        final row = <String, Object?>{};
-        for (var i = 0; i < statement.columnCount; i++) {
-          row[statement.columnName(i)] = statement.columnValue(i);
-        }
-        rows.add(row);
-      }
-      return rows;
-    } finally {
-      statement.dispose();
-    }
+    final result = db.select(sql, params);
+    final names = result.columnNames;
+    return [
+      for (final row in result)
+        {for (var i = 0; i < names.length; i++) names[i]: row[i]},
+    ];
   }
 
   /// Runs a SELECT that returns at most one row.
@@ -154,17 +145,7 @@ class AppDatabase {
   }
 
   void _exec(String sql, [List<Object?> params = const []]) {
-    if (params.isEmpty) {
-      db.exec(sql);
-      return;
-    }
-    final statement = db.prepare(sql);
-    try {
-      statement.bind(params);
-      statement.step();
-    } finally {
-      statement.dispose();
-    }
+    db.execute(sql, params);
     _changed();
   }
 
@@ -255,7 +236,7 @@ class AppDatabase {
   }
 
   void close() {
-    db.close();
+    db.dispose();
     _changes.close();
   }
 }

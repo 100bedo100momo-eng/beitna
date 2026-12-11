@@ -36,7 +36,7 @@ void main() {
   });
 
   tearDown(() async {
-    database.db.close();
+    database.db.dispose();
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 

@@ -6,6 +6,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ledger/ledger_math.dart';
@@ -14,6 +15,7 @@ import '../core/time/billing_clock.dart';
 import '../data/local/app_database.dart';
 import '../data/local/local_store.dart';
 import 'database_holder.dart';
+import '../ui/design_system/tokens.dart' show DisplaySettings;
 import '../data/remote/backend.dart';
 import '../data/remote/remote_household.dart';
 import '../data/sync/sync_engine.dart';
@@ -38,7 +40,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     backend: ref.watch(backendProvider),
     remote: ref.watch(remoteProvider),
   );
-  ref.listen<String?>(householdIdProvider, (previous, next) {
+  ref.listen<String?>(effectiveHouseholdIdProvider, (previous, next) {
     engine.attachHousehold(next);
   });
   ref.onDispose(() {
@@ -64,7 +66,7 @@ final effectiveHouseholdIdProvider = Provider<String?>((ref) {
 
 /// يقرأ هوية المستخدم المحفوظة محليًا.
 final appUserProvider = FutureProvider<AppUser?>((ref) async {
-  final store = await ref.watch(storeProvider.future);
+  final store = ref.watch(storeProvider);
   final raw = await store.meta('auth.user');
   if (raw == null) return null;
   try {
@@ -82,7 +84,7 @@ class DisplaySettingsController extends Notifier<DisplaySettings> {
   DisplaySettings build() => const DisplaySettings();
 
   Future<void> load() async {
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     final raw = await store.meta('settings.display');
     if (raw != null) {
       try {
@@ -106,7 +108,7 @@ class DisplaySettingsController extends Notifier<DisplaySettings> {
 
   Future<void> update(DisplaySettings next) async {
     state = next;
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     await store.setMeta(
       'settings.display',
       jsonEncode({
@@ -136,14 +138,14 @@ class LargeAmountController extends Notifier<int> {
   int build() => 500000;
 
   Future<void> load() async {
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     final raw = await store.meta('settings.large_amount_minor');
     if (raw != null) state = int.tryParse(raw) ?? state;
   }
 
   Future<void> set(int value) async {
     state = value;
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     await store.setMeta('settings.large_amount_minor', '$value');
   }
 }
@@ -355,7 +357,7 @@ final membersProvider = Provider<List<MemberBalance>>((ref) {
     result.add(MemberBalance(
       userId: id,
       label: id == currentUser ? 'أنت' : 'الطرف الآخر',
-      pocketSpent: pocketPaidExpenses(entries.where((entry) => entry.userId == id)),
+      pocketSpent: pocketPaidExpenses(entries.where((entry) => entry.userId == id).toList()),
       entitlement: memberEntitlement(entries, id),
     ));
   }
