@@ -421,7 +421,7 @@ language sql
 immutable
 as $$
   with digest as (
-    select encode(sha1(decode(replace(p_namespace::text, '-', ''), 'hex') || convert_to(p_name, 'UTF8')), 'hex') as hex
+    select encode(digest(decode(replace(p_namespace::text, '-', ''), 'hex') || convert_to(p_name, 'UTF8'), 'sha1'), 'hex') as hex
   )
   select (
     substr(hex, 1, 12)
