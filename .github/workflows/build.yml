@@ -27,7 +27,13 @@ jobs:
         run: flutter pub get
 
       - name: تحليل
-        run: dart analyze --fatal-infos
+        shell: bash
+        run: |
+          dart analyze --fatal-infos > analyze.txt 2>&1
+          status=$?
+          grep -E '^\s*(error|warning|info) -' analyze.txt | while IFS= read -r l; do echo "::error::${l//%/%25}"; done
+          tail -3 analyze.txt
+          exit $status
 
       - name: اختبارات الوحدات
         run: flutter test --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=dummy
@@ -42,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [lib/app, lib/core, lib/data, lib/services, lib/ui, lib/features/bills, lib/features/budgets, lib/features/fund, lib/features/notifications, lib/features/onboarding, lib/features/reports, lib/features/settings, lib/features/settlement, test, integration_test]
+        dir: [lib/app, lib/core, lib/data, lib/services, lib/ui, lib/features/bills, lib/features/budgets, lib/features/fund, lib/features/notifications, lib/features/onboarding, lib/features/reports, lib/features/settings, lib/features/settlement, lib/main.dart, test, integration_test]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
