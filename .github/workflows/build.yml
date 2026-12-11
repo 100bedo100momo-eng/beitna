@@ -59,13 +59,7 @@ jobs:
           java-version: '17'
 
       - name: بناء التجميقي
-        shell: bash
-        run: |
-          s=0
-          flutter build apk --debug > build.txt 2>&1 || s=$?
-          { grep -A8 -i "what went wrong" build.txt; grep -i "error\|e: " build.txt | head -20; } | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > errs.txt
-          echo "::error::EXIT=$s $(head -c 3800 errs.txt)"
-          exit $s
+        run: flutter build apk --debug
 
       - name: توقيع الإصدار (اختياري)
         if: ${{ env.HAS_KEYSTORE == 'true' }}
