@@ -19,12 +19,13 @@ class Money {
   bool get isZero => minor == 0;
   bool get isNegative => minor < 0;
   bool get isPositive => minor > 0;
-  int get abs => minor.abs;
+  Money get abs => Money(minor.abs());
 
   Money operator +(Money other) => Money(minor + other.minor);
   Money operator -(Money other) => Money(minor - other.minor);
   Money operator *(int factor) => Money(minor * factor);
   Money get negated => Money(-minor);
+  @override
   bool operator ==(Object other) => other is Money && other.minor == minor;
   bool operator <(Money other) => minor < other.minor;
   bool operator >(Money other) => minor > other.minor;
@@ -80,11 +81,11 @@ int parseMinor(String raw) {
   }
   final value = int.tryParse(digits.toString());
   if (value == null) {
-    throw const FormatException('Amount "$raw" is not a number');
+    throw FormatException('Amount "$raw" is not a number');
   }
   // Guard against accidental huge values (a single cell cannot hold more).
   if (value > 1000000000000) {
-    throw const FormatException('Amount "$raw" is out of range');
+    throw FormatException('Amount "$raw" is out of range');
   }
   return negative ? -value : value;
 }
@@ -123,7 +124,7 @@ String formatMinor(
   bool withCurrency = false,
 }) {
   final negative = minor < 0;
-  final source = minor.abs.toString();
+  final source = minor.abs().toString();
   final buffer = StringBuffer();
   if (negative || showSign) {
     buffer.write(negative ? '\u2212' : '+');

@@ -3,12 +3,12 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../services/deep_links.dart';
 import '../services/lock_controller.dart';
 import '../ui/design_system/theme.dart';
+import '../ui/design_system/tokens.dart';
 import '../ui/design_system/typography.dart';
+import 'providers.dart';
 import 'router.dart';
 
 class BaytnaApp extends ConsumerWidget {
@@ -40,11 +40,9 @@ class BaytnaApp extends ConsumerWidget {
             textScaler: scale,
             disableAnimations: settings.reduceMotion || media.disableAnimations,
           ),
-          child: DeepLinkBridge(
-            child: _LockOverlay(
-              locked: lock.isLocked,
-              child: child ?? const SizedBox.shrink(),
-            ),
+          child: _LockOverlay(
+            locked: lock,
+            child: child ?? const SizedBox.shrink(),
           ),
         );
       },
@@ -52,48 +50,6 @@ class BaytnaApp extends ConsumerWidget {
   }
 }
 
-/// يستمع إلى روابط `baytna://` ويستورد الجلسة عند عودة تأكيد البريد
-/// أو إعادة تعيين كلمة السر.
-class DeepLinkBridge extends ConsumerStatefulWidget {
-  const DeepLinkBridge({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  ConsumerState<DeepLinkBridge> createState() => _DeepLinkBridgeState();
-}
-
-class _DeepLinkBridgeState extends ConsumerState<DeepLinkBridge> {
-  DeepLinkService get _links => DeepLinkService.instance;
-
-  @override
-  void initState() {
-    super.initState();
-    _links.start();
-    _subscribe();
-  }
-
-  void _subscribe() {
-    _links.stream.listen((uri) async {
-      if (uri.scheme != 'baytna') return;
-      final backend = ref.read(backendProvider);
-      final handled = await backend.importSessionFromCallbackUrl(uri);
-      if (!mounted) return;
-      if (handled) {
-        ref.invalidate(authStateProvider);
-        ref.read(householdSelectionProvider.notifier).select(null);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
 
 class _LockOverlay extends StatelessWidget {
   const _LockOverlay({required this.locked, required this.child});
@@ -115,7 +71,7 @@ class _LockScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(lockControllerProvider.notifier);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

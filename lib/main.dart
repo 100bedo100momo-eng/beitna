@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
-import 'app/config.dart';
+import 'core/models/models.dart';
 import 'app/database_holder.dart';
+import 'app/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,12 +12,16 @@ Future<void> main() async {
   // القاعدة المحلية تُفتح قبل أي شاشة: كل كتابة تحدث على النسخة نفسها.
   await DatabaseHolder.open();
 
-  if (AppConfig.hasSupabase) {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseAnonKey,
-    );
+  final container = ProviderContainer();
+  final store = container.read(storeProvider);
+  if (await store.householdById(localHouseholdId) == null) {
+    await store.upsertHousehold(Household(
+      id: localHouseholdId,
+      name: 'بيتنا',
+      ownerId: 'local',
+      createdAtMs: DateTime.now().millisecondsSinceEpoch,
+    ));
   }
 
-  runApp(const ProviderScope(child: BaytnaApp()));
+  runApp(UncontrolledProviderScope(container: container, child: const BaytnaApp()));
 }

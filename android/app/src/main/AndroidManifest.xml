@@ -19,6 +19,11 @@
         android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="false"
         android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Flutter v2 embedding: without this the build fails as v1. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
 
         <activity
             android:name=".MainActivity"

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
 import 'tokens.dart';
+import 'typography.dart';
 
 /// بطاقة خلفية خفيفة بحدود مرسومة يدويًا.
 class SurfaceCard extends StatelessWidget {
@@ -62,7 +63,6 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return SizedBox(
       height: AppSpacing.tapTarget + 8,
       width: expand ? double.infinity : null,
@@ -570,7 +570,7 @@ class ListRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final IconData? icon;
+  final Widget? icon;
   final VoidCallback? onTap;
   final Color? iconColor;
   final bool showChevron;
@@ -595,7 +595,7 @@ class ListRow extends StatelessWidget {
                     color: (iconColor ?? theme.colorScheme.primary).withOpacity(0.14),
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   ),
-                  child: Icon(icon, size: 20, color: iconColor ?? theme.colorScheme.primary),
+                  child: icon,
                 ),
                 const SizedBox(width: AppSpacing.md),
               ],

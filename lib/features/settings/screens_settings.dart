@@ -4,18 +4,16 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../app/config.dart';
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
-import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../services/lock_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -32,7 +30,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = ref.watch(appUserProvider).valueOrNull;
     final settings = ref.watch(displaySettingsProvider);
     final lock = ref.watch(lockControllerProvider);
-    final store = ref.watch(storeProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
       body: SafeArea(
@@ -41,7 +38,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             _ProfileCard(user: user, household: household),
             const SizedBox(height: 12),
-            SectionLabel('المظهر'),
+            const SectionLabel('المظهر'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -72,7 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الأمان'),
+            const SectionLabel('الأمان'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -92,13 +89,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الفئات'),
+            const SectionLabel('الفئات'),
             if (household == null)
               const ListRow(title: 'لا يوجد بيت', subtitle: 'افتح البيت أولًا')
             else
               CategoryManager(household: household),
             const SizedBox(height: 16),
-            SectionLabel('الحدود والتنبيهات'),
+            const SectionLabel('الحدود والتنبيهات'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -112,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('النسخ الاحتياطي'),
+            const SectionLabel('النسخ الاحتياطي'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -131,7 +128,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('البيت'),
+            const SectionLabel('البيت'),
             SurfaceCard(
               child: Column(
                 children: [
@@ -141,27 +138,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _downloadCopy(context, ref),
                   ),
                   const Divider(),
-                  ListButton(
-                    label: 'طلب فك الارتباط',
-                    icon: GlyphKind.logout,
-                    color: AppColors.tomato,
-                    onTap: () => _confirmUnlink(context, ref),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            SectionLabel('الحساب'),
+            const SectionLabel('الحساب'),
             SurfaceCard(
               child: Column(
                 children: [
-                  ListButton(
-                    label: 'تسجيل الخروج',
-                    icon: GlyphKind.logout,
-                    color: AppColors.tomato,
-                    onTap: () => _signOut(context, ref),
-                  ),
-                  const Divider(),
                   ListButton(
                     label: 'عن التطبيق',
                     icon: GlyphKind.receipt,
@@ -190,7 +174,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('اطلب قفل الفتح'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           maxLength: 6,
           decoration: const InputDecoration(hintText: 'ستة أرقام'),
         ),
@@ -254,13 +238,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final map = Map<String, Object?>.from(jsonDecode(raw) as Map);
+      final map = Map<String, Object?>.from(jsonDecode(raw) as Map<String, Object?>);
       final entries = (map['entries'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((e) => LedgerEntry.fromJson(Map<String, Object?>.from(e)))
           .toList();
       await ref.read(storeProvider).upsertEntries(entries);
-      ref.read(syncEngineProvider).syncNow();
     } on Object {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -287,42 +270,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Future<void> _confirmUnlink(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('فك الارتباط'),
-        content: const Text(
-          'بعد الفك البيت يبقى للقراءة ٩٠ يوم ثم يُحذف نهائيًا. '
-          'الطرف الآخر يأخذ نسخته قبل ذلك.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('متابعة')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final household = ref.read(householdSelectionProvider);
-    if (household == null) return;
-    await ref.read(remoteProvider).requestUnlink(household);
-    await ref.read(syncEngineProvider).syncNow();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم طلب الفك؛ ينتظر الطرف الآخر حتى ٧ أيام')),
-    );
-  }
-
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    await ref.read(backendProvider).signOut();
-    ref.read(householdSelectionProvider.notifier).select(null);
-    ref.invalidate(appUserProvider);
-    if (!context.mounted) return;
-    context.go('/welcome');
-  }
-
   void _about(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('عن بيتنا'),
@@ -382,7 +331,7 @@ class _ProfileCard extends StatelessWidget {
 }
 
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text);
+  const SectionLabel(this.text, {super.key});
 
   final String text;
 
@@ -402,7 +351,7 @@ class SectionLabel extends StatelessWidget {
 }
 
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({
+  const SwitchRow({super.key,
     required this.label,
     required this.value,
     required this.onChanged,
@@ -442,7 +391,7 @@ class SwitchRow extends StatelessWidget {
 }
 
 class NumberRow extends StatelessWidget {
-  const NumberRow({
+  const NumberRow({super.key,
     required this.label,
     required this.value,
     required this.onChanged,
@@ -528,11 +477,9 @@ class CategoryManager extends ConsumerWidget {
               color: AppColors.tomato,
               onPressed: () async {
                 await store.upsertCategories([category.copyWith(archived: true)]);
-                await store.enqueueOutbox([outboxForCategory(category.copyWith(archived: true))]);
-                ref.read(syncEngineProvider).syncNow();
               },
             ),
-            icon: AppIcon(kind: glyphForKey(category.iconKey).kind, size: 18),
+            icon: AppIcon(kind: glyphForKey(category.iconKey), size: 18),
           ),
       ],
     );

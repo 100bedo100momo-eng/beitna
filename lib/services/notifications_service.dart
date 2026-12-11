@@ -5,9 +5,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
+
+import '../core/models/models.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import '../core/money.dart';
 
 class LocalNotifications {
   LocalNotifications._();
@@ -72,15 +75,15 @@ class LocalNotifications {
         id,
         title,
         body,
-        NotificationDetails(
+        const NotificationDetails(
           android: AndroidNotificationDetails(
             'baytna_activity',
             'تحديثات بيتنا',
-            'عمليات الدفتر والتذكيرات',
+            channelDescription: 'عمليات الدفتر والتذكيرات',
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: const DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(),
         ),
         payload: payload,
       );
@@ -104,15 +107,15 @@ class LocalNotifications {
         title,
         body,
         scheduled,
-        NotificationDetails(
+        const NotificationDetails(
           android: AndroidNotificationDetails(
             'baytna_reminders',
             'تذكيرات بيتنا',
-            'فاتورة قادمة أو ميزانية',
+            channelDescription: 'فاتورة قادمة أو ميزانية',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
           ),
-          iOS: const DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:

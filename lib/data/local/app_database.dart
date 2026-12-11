@@ -9,10 +9,14 @@
 library;
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
+
+/// Convenience used by this module: `exec` runs a script without parameters.
+extension SqlExec on Database {
+  void exec(String sql) => execute(sql);
+}
 
 /// Table names, in one place so SQL strings and repositories cannot drift.
 class Tables {
@@ -45,7 +49,7 @@ class AppDatabase {
   final StreamController<void> _changes = StreamController<void>.broadcast();
   int _userVersion = 0;
 
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   static Future<AppDatabase> open({String? filePath}) async {
     final path = filePath ?? await _defaultPath();
@@ -66,9 +70,24 @@ class AppDatabase {
 
   static String inMemoryPath() => ':memory:';
 
-  void _readUserVersion() {
-    final rows = _query('PRAGMA user_version;');
-    _userVersion = rows.isEmpty ? 0 : (rows.first.values.first as int);
+  int _readUserVersion() {
+    final rows = query('PRAGMA user_version;');
+    return rows.isEmpty ? 0 : (rows.first.values.first as int);
+  }
+
+  /// Runs a statement with optional parameters (no result set).
+  void run(String sql, [List<Object?> params = const []]) {
+    if (params.isEmpty) {
+      db.execute(sql);
+    } else {
+      db.execute(sql, params);
+    }
+  }
+
+  /// First row of a query, or `null` when there is none.
+  Map<String, Object?>? queryOne(String sql, [List<Object?> params = const []]) {
+    final rows = query(sql, params);
+    return rows.isEmpty ? null : rows.first;
   }
 
   int get version => _userVersion;
@@ -90,6 +109,9 @@ class AppDatabase {
           case 3:
             db.exec(_schemaV3);
             break;
+          case 4:
+            db.exec(_schemaV4);
+            break;
           default:
             break;
         }
@@ -106,48 +128,13 @@ class AppDatabase {
   // Query helpers
   // ---------------------------------------------------------------------------
 
-  List<Map<String, Object?>> _query(String sql, [List<Object?> params = const []]) {
-    final statement = db.prepare(sql);
-    try {
-      if (params.isNotEmpty) statement.bind(params);
-      final rows = <Map<String, Object?>>[];
-      while (statement.step()) {
-        final row = <String, Object?>{};
-        for (var i = 0; i < statement.columnCount; i++) {
-          row[statement.columnName(i)] = statement.columnValue(i);
-        }
-        rows.add(row);
-      }
-      return rows;
-    } finally {
-      statement.dispose();
-    }
-  }
-
-  /// Runs a SELECT that returns at most one row.
-  Map<String, Object?>? _queryOne(String sql, [List<Object?> params = const []]) {
-    final rows = _query(sql, params);
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  void _exec(String sql, [List<Object?> params = const []]) {
-    if (params.isEmpty) {
-      db.exec(sql);
-      return;
-    }
-    final statement = db.prepare(sql);
-    try {
-      statement.bind(params);
-      statement.step();
-    } finally {
-      statement.dispose();
-    }
-    _changed();
-  }
-
-  void _execMany(String sql) {
-    db.exec(sql);
-    _changed();
+  List<Map<String, Object?>> query(String sql, [List<Object?> params = const []]) {
+    final result = db.select(sql, params);
+    final names = result.columnNames;
+    return [
+      for (final row in result)
+        {for (var i = 0; i < names.length; i++) names[i]: row[names[i]]},
+    ];
   }
 
   /// Runs [body] inside one SQLite transaction.
@@ -182,7 +169,7 @@ class AppDatabase {
     Future<void> refresh() async {
       if (disposed) return;
       try {
-        final rows = _query(sql, params);
+        final rows = query(sql, params);
         if (!disposed && !controller.isClosed) controller.add(rows);
       } on Object catch (_) {
         // A query must never crash the UI; the next change retries.
@@ -203,7 +190,7 @@ class AppDatabase {
     String Function() sqlBuilder, [
     T Function(Map<String, Object?> row)? mapper,
   ]) {
-    return watchQuery(sqlBuilder()).map<T>((rows) =>
+    return watchQuery(sqlBuilder()).map<List<T>>((rows) =>
         rows.map((row) => mapper == null ? (row as T) : mapper(row)).toList());
   }
 
@@ -218,11 +205,11 @@ class AppDatabase {
   }
 
   /// Full-text-ish search over ledger notes and categories.
-  List<Map<String, Object?>> searchLedger(String householdId, String query) {
-    final term = query.trim();
+  List<Map<String, Object?>> searchLedger(String householdId, String searchTerm) {
+    final term = searchTerm.trim();
     if (term.isEmpty) return [];
     final pattern = '%${term.replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-    return _query(
+    return query(
       "SELECT * FROM ledger WHERE household_id = ? AND "
       "(note LIKE ? ESCAPE '\\' OR category_id IN "
       "(SELECT id FROM categories WHERE household_id = ? AND name LIKE ? ESCAPE '\\')) "
@@ -232,7 +219,7 @@ class AppDatabase {
   }
 
   void close() {
-    db.close();
+    db.dispose();
     _changes.close();
   }
 }
@@ -436,4 +423,8 @@ const String _schemaV3 = '''
 ALTER TABLE bills ADD COLUMN duplicate_of TEXT;
 ALTER TABLE goals ADD COLUMN icon_key TEXT NOT NULL DEFAULT 'jar';
 CREATE INDEX IF NOT EXISTS bills_status ON bills(status, due_at_ms);
+''';
+
+const String _schemaV4 = '''
+ALTER TABLE notifications ADD COLUMN scheduled_for_ms INTEGER NOT NULL DEFAULT 0;
 ''';

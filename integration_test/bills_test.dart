@@ -38,12 +38,12 @@ void main() {
   });
 
   tearDown(() async {
-    database.db.close();
+    database.db.dispose();
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
   test('كل شهر له معرّف ثابت، وإعادة التوليد لا تكرّر الفاتورة', () async {
-    final templateId = 'template-electric';
+    const templateId = 'template-electric';
     final march = billFor(templateId: templateId, period: '2026-03');
     final april = billFor(templateId: templateId, period: '2026-04');
     expect(march.id, isNot(april.id));
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('فاتورة شهرية واحدة تُدفع مرة واحدة', () async {
-    final templateId = 'template-water';
+    const templateId = 'template-water';
     await store.upsertBills([
       billFor(templateId: templateId, period: '2026-03'),
       billFor(templateId: templateId, period: '2026-04'),

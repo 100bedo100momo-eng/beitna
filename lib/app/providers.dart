@@ -6,51 +6,27 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ledger/ledger_math.dart';
 import '../core/models/models.dart';
 import '../core/time/billing_clock.dart';
-import '../data/local/app_database.dart';
 import '../data/local/local_store.dart';
 import 'database_holder.dart';
-import '../data/remote/backend.dart';
-import '../data/remote/remote_household.dart';
-import '../data/sync/sync_engine.dart';
+import '../ui/design_system/tokens.dart' show DisplaySettings;
 
-/// قاعدة البيانات تُفتَح مرة واحدة قبل تشغيل التطبيق، فتبقى كل المزوّدات
-/// متزامنة ولا تُنشأ اتصالان متوازيان على الملف نفسه.
+/// قاعدة البيانات تُفتَح مرة واحدة قبل تشغيل التطبيق (انظر `main`).
 final storeProvider = Provider<LocalStore>((ref) {
   return LocalStore(DatabaseHolder.db);
 });
 
-final backendProvider = Provider<Backend>((ref) {
-  return Backend.instance;
-});
+/// البيت المحلي الوحيد على هذا الجهاز؛ يُنشأ عند أول تشغيل في `main`.
+const String localHouseholdId = 'local-household';
 
-final remoteProvider = Provider<RemoteHousehold>((ref) {
-  return RemoteHousehold(Backend.instance.client);
-});
-
-final syncEngineProvider = Provider<SyncEngine>((ref) {
-  final engine = SyncEngine(
-    store: ref.watch(storeProvider),
-    backend: ref.watch(backendProvider),
-    remote: ref.watch(remoteProvider),
-  );
-  ref.listen<String?>(householdIdProvider, (previous, next) {
-    engine.attachHousehold(next);
-  });
-  ref.onDispose(() {
-    engine.dispose();
-  });
-  return engine;
-});
-
-/// يُحدَّث بعد أن يختار المستخدم بيتًا أو يدخله للتو.
 class HouseholdSelection extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() => localHouseholdId;
 
   void select(String? id) => state = id;
 }
@@ -58,13 +34,9 @@ class HouseholdSelection extends Notifier<String?> {
 final householdSelectionProvider =
     NotifierProvider<HouseholdSelection, String?>(HouseholdSelection.new);
 
-final effectiveHouseholdIdProvider = Provider<String?>((ref) {
-  return ref.watch(householdSelectionProvider);
-});
-
-/// يقرأ هوية المستخدم المحفوظة محليًا.
+/// يقرأ هوية المستخدم المحلي المحفوظة (يُكتب بعد الإعداد الأول).
 final appUserProvider = FutureProvider<AppUser?>((ref) async {
-  final store = await ref.watch(storeProvider.future);
+  final store = ref.watch(storeProvider);
   final raw = await store.meta('auth.user');
   if (raw == null) return null;
   try {
@@ -82,7 +54,7 @@ class DisplaySettingsController extends Notifier<DisplaySettings> {
   DisplaySettings build() => const DisplaySettings();
 
   Future<void> load() async {
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     final raw = await store.meta('settings.display');
     if (raw != null) {
       try {
@@ -106,7 +78,7 @@ class DisplaySettingsController extends Notifier<DisplaySettings> {
 
   Future<void> update(DisplaySettings next) async {
     state = next;
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     await store.setMeta(
       'settings.display',
       jsonEncode({
@@ -136,14 +108,14 @@ class LargeAmountController extends Notifier<int> {
   int build() => 500000;
 
   Future<void> load() async {
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     final raw = await store.meta('settings.large_amount_minor');
     if (raw != null) state = int.tryParse(raw) ?? state;
   }
 
   Future<void> set(int value) async {
     state = value;
-    final store = await ref.read(storeProvider.future);
+    final store = ref.read(storeProvider);
     await store.setMeta('settings.large_amount_minor', '$value');
   }
 }
@@ -355,7 +327,7 @@ final membersProvider = Provider<List<MemberBalance>>((ref) {
     result.add(MemberBalance(
       userId: id,
       label: id == currentUser ? 'أنت' : 'الطرف الآخر',
-      pocketSpent: pocketPaidExpenses(entries.where((entry) => entry.userId == id)),
+      pocketSpent: pocketPaidExpenses(entries.where((entry) => entry.userId == id).toList()),
       entitlement: memberEntitlement(entries, id),
     ));
   }
@@ -365,7 +337,7 @@ final membersProvider = Provider<List<MemberBalance>>((ref) {
 
 /// الإدخالات الخاصة ببيت معيّن، مرتّبة زمنيًا، وتحديث فوري عند أي كتابة.
 final ledgerProvider = StreamProvider.autoDispose<List<LedgerEntry>>((ref) {
-  final hh = ref.watch(effectiveHouseholdIdProvider);
+  final hh = ref.watch(householdSelectionProvider);
   final store = ref.watch(storeProvider);
   if (hh == null) return Stream.value(const <LedgerEntry>[]);
   return store.watchEntries(hh);

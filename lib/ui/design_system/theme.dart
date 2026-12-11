@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
+import 'typography.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -12,7 +13,7 @@ class AppTheme {
     final base = ThemeData(
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: ColorScheme.light(
+      colorScheme: const ColorScheme.light(
         primary: AppColors.terracotta,
         onPrimary: Colors.white,
         secondary: AppColors.teal,
@@ -29,7 +30,7 @@ class AppTheme {
     final base = ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      colorScheme: ColorScheme.dark(
+      colorScheme: const ColorScheme.dark(
         primary: AppColors.terracotta,
         onPrimary: Colors.white,
         secondary: AppColors.mint,
@@ -85,7 +86,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          borderSide: BorderSide(color: AppColors.terracotta, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.terracotta, width: 1.6),
         ),
       ),
       dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),

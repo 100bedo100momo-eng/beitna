@@ -82,7 +82,7 @@ insert into public.ledger (id, household_id, user_id, type, amount_minor, catego
   clock_skew, splits, attachment)
 values ('e07', 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa', 'u1', 'expense', 250,
   '33333333-3333-7333-8333-333333333333', 'الكهربا (عدّل)', 'house', '2026-03-04 09:10:00+00', '2026-03-01 09:00:00+00', 120, '2026-03-01 09:01:00+00',
-  null, null, null, null, null, false, false, false, '[]'::jsonb, null)
+  null, 'e02', null, null, null, false, false, false, '[]'::jsonb, null)
 on conflict (id) do nothing;
 insert into public.ledger (id, household_id, user_id, type, amount_minor, category_id,
   note, payment_source, occurred_at, created_at_device, tz_offset_minutes, server_received_at,

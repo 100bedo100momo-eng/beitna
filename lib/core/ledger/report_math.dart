@@ -6,8 +6,9 @@ library;
 
 import 'dart:math';
 
-import 'models.dart';
-import 'time/billing_clock.dart';
+import '../models/models.dart';
+import '../time/billing_clock.dart';
+import 'ledger_math.dart';
 
 /// One line of the "who spent the most" ranking.
 class SpenderRank {
@@ -110,6 +111,13 @@ MonthReport buildMonthReport({
       .where((e) => inWindow(e, startUtcMs: window.startUtcMs, endUtcMs: window.endUtcMs))
       .toList();
   final byId = {for (final entry in entries) entry.id: entry};
+  // Expenses corrected inside the window are already netted out of the totals;
+  // the lists below must leave them out too.
+  final reversedIds = <String>{
+    for (final e in inMonth)
+      if (e.type == EntryType.reversal && e.reversalOf != null) e.reversalOf!,
+  };
+  bool isLiveExpense(LedgerEntry e) => e.type == EntryType.expense && !reversedIds.contains(e.id);
 
   var deposits = 0;
   var expenses = 0;
@@ -230,12 +238,12 @@ MonthReport buildMonthReport({
   }
   spenders.sort((a, b) => b.spentMinor.compareTo(a.spentMinor));
 
-  final topExpenses = inMonth.where((e) => e.type == EntryType.expense).toList()
+  final topExpenses = inMonth.where(isLiveExpense).toList()
     ..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
   final top = topExpenses.take(10).toList();
 
   final perDay = <int, int>{};
-  for (final entry in inMonth.where((e) => e.type == EntryType.expense)) {
+  for (final entry in inMonth.where(isLiveExpense)) {
     final dayStart = cairoDayStart(entry.occurredAtMs);
     perDay[dayStart] = (perDay[dayStart] ?? 0) + entry.amountMinor;
   }
@@ -249,9 +257,9 @@ MonthReport buildMonthReport({
   }
 
   final exceptional =
-      inMonth.where((e) => e.exceptional && e.type == EntryType.expense).toList();
+      inMonth.where((e) => e.exceptional && isLiveExpense(e)).toList();
   final important =
-      inMonth.where((e) => e.important && e.type == EntryType.expense).toList();
+      inMonth.where((e) => e.important && isLiveExpense(e)).toList();
 
   return MonthReport(
     window: window,
@@ -354,3 +362,21 @@ int cairoDayStart(int utcMs) => cairoToUtcMs(
       cairoDateTime(utcMs).month,
       cairoDateTime(utcMs).day,
     );
+
+/// CSV export of one month, built locally (decision 32). Amounts are integer
+/// piastres (decision 16), and category names are always quoted so commas in
+/// names cannot break the columns.
+String monthReportCsv(MonthReport report, [String? monthLabel]) {
+  String cell(String value) => '"${value.replaceAll('"', '""')}"';
+  final buffer = StringBuffer()
+    ..writeln('التصنيف,المبلغ (قرش),عدد البنود,الشهر السابق (قرش)');
+  for (final category in report.categories) {
+    buffer.writeln(
+      '${cell(category.name)},${category.totalMinor},${category.count},${category.previousMinor}',
+    );
+  }
+  if (monthLabel != null) {
+    buffer.writeln('${cell('الشهر')},${cell(monthLabel)}');
+  }
+  return buffer.toString();
+}

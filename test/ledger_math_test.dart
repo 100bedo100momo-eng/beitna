@@ -32,6 +32,7 @@ LedgerEntry entry({
     settlesForUserId: settlesFor,
     exceptional: exceptional,
     important: important,
+    goalId: goalId,
   );
 }
 
@@ -93,9 +94,11 @@ void main() {
 
   test('clock guards', () {
     final now = DateTime.utc(2026, 1, 1).millisecondsSinceEpoch;
-    expect(isTooFarInFuture(now + 23 * 3600 * 1000), isFalse);
-    expect(isTooFarInFuture(now + 25 * 3600 * 1000), isTrue);
-    expect(compareClocks(serverUtcMs: now + 300000, deviceUtcMs: now).skewed, isTrue);
+    expect(isTooFarInFuture(now + 23 * 3600 * 1000, nowUtcMs: now), isFalse);
+    expect(isTooFarInFuture(now + 25 * 3600 * 1000, nowUtcMs: now), isTrue);
+    // Spec: skew is flagged only when the drift is larger than five minutes.
+    expect(compareClocks(serverUtcMs: now + 300000, deviceUtcMs: now).skewed, isFalse);
+    expect(compareClocks(serverUtcMs: now + 300001, deviceUtcMs: now).skewed, isTrue);
     expect(compareClocks(serverUtcMs: now + 1000, deviceUtcMs: now).skewed, isFalse);
   });
 }

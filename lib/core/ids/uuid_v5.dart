@@ -25,8 +25,9 @@ String deterministicBillId(String templateId, String periodKey) {
 String uuidV5(String namespace, String name) {
   final namespaceBytes = parseUuidBytes(namespace);
   final input = <int>[...namespaceBytes, ...utf8.encode(name)];
-  final digest = Sha1().convert(input);
-  final bytes = List<int>.from(digest.bytes);
+  final digest = sha1.convert(input);
+  // RFC 4122 v5 keeps the first 16 of the 20 SHA-1 octets.
+  final bytes = List<int>.from(digest.bytes.take(16));
   bytes[6] = (bytes[6] & 0x0F) | 0x50; // version 5
   bytes[8] = (bytes[8] & 0x3F) | 0x80; // RFC 4122 variant
   return formatUuidBytes(bytes);

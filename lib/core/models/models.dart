@@ -7,8 +7,8 @@
 /// mapping auditable.
 library;
 
-import 'money.dart';
-import 'split_math.dart';
+import '../money.dart';
+import '../ledger/split_math.dart';
 
 /// How a ledger row affects the household balance.
 enum EntryType {
@@ -132,7 +132,7 @@ class LedgerEntry {
   List<Split> get effectiveSplits {
     if (splits.isNotEmpty) return splits;
     if (categoryId != null && categoryId!.isNotEmpty) {
-      return [Split(categoryId: categoryId!, amountMinor: amountMinor.abs)];
+      return [Split(categoryId: categoryId!, amountMinor: amountMinor.abs())];
     }
     return const [];
   }
@@ -140,13 +140,13 @@ class LedgerEntry {
   bool get hasAttachment => attachmentPath != null && attachmentPath!.isNotEmpty;
 
   /// Absolute value; used for totals and display.
-  int get magnitude => amountMinor.abs;
+  int get magnitude => amountMinor.abs();
 
   Map<String, Object?> toJson() => {
         'id': id,
         'household_id': householdId,
         'user_id': userId,
-        'type': type.name,
+        'type': type.wire,
         'amount_minor': amountMinor,
         'category_id': categoryId,
         'note': note,
@@ -250,13 +250,31 @@ class LedgerEntry {
   }
 }
 
-EntryType _entryType(Object? value) {
-  if (value is EntryType) return value;
-  return EntryType.values.firstWhere(
-    (type) => type.name == value,
-    orElse: () => EntryType.expense,
-  );
+/// Snake-case name used by the database check constraint, the sync payloads
+/// and the golden fixture.
+extension EntryTypeWire on EntryType {
+  String get wire => switch (this) {
+        EntryType.deposit => 'deposit',
+        EntryType.expense => 'expense',
+        EntryType.goalDeposit => 'goal_deposit',
+        EntryType.goalWithdrawal => 'goal_withdrawal',
+        EntryType.settlement => 'settlement',
+        EntryType.reversal => 'reversal',
+      };
 }
+
+/// Accepts the wire name (`goal_deposit`) and the Dart name (`goalDeposit`).
+/// An unknown value throws: silently treating it as an expense would move
+/// money in the wrong direction.
+EntryType entryTypeFromWire(Object? value) {
+  if (value is EntryType) return value;
+  for (final type in EntryType.values) {
+    if (type.wire == value || type.name == value) return type;
+  }
+  throw FormatException('Unknown ledger entry type: $value');
+}
+
+EntryType _entryType(Object? value) => entryTypeFromWire(value);
 
 EntryStatus _entryStatus(Object? value) {
   if (value is EntryStatus) return value;
@@ -305,6 +323,30 @@ class Bill {
   final bool duplicateFlag;
   final String? duplicateOf;
   final int version;
+
+  Bill copyWith({
+    BillStatus? status,
+    String? paidEntryId,
+    bool? duplicateFlag,
+    String? duplicateOf,
+    int? version,
+  }) {
+    return Bill(
+      id: id,
+      householdId: householdId,
+      templateId: templateId,
+      period: period,
+      amountMinor: amountMinor,
+      dueDay: dueDay,
+      dueAtMs: dueAtMs,
+      status: status ?? this.status,
+      createdAtMs: createdAtMs,
+      paidEntryId: paidEntryId ?? this.paidEntryId,
+      duplicateFlag: duplicateFlag ?? this.duplicateFlag,
+      duplicateOf: duplicateOf ?? this.duplicateOf,
+      version: version ?? this.version,
+    );
+  }
 
   bool get isPending => status == BillStatus.pending;
   bool get isLate => status == BillStatus.pending && dueAtMs < DateTime.now().millisecondsSinceEpoch;
@@ -370,6 +412,37 @@ class BillTemplate {
     this.archived = false,
     this.updatedAtMs = 0,
   });
+
+  BillTemplate copyWith({
+    String? name,
+    String? categoryId,
+    BillDueMode? dueMode,
+    int? dueDay,
+    int? remindDaysBefore,
+    EstimateMode? estimateMode,
+    int? estimateMinor,
+    PaymentSource? defaultSource,
+    bool? archived,
+    int? version,
+    int? updatedAtMs,
+  }) {
+    return BillTemplate(
+      id: id,
+      householdId: householdId,
+      name: name ?? this.name,
+      iconKey: iconKey,
+      categoryId: categoryId ?? this.categoryId,
+      dueMode: dueMode ?? this.dueMode,
+      dueDay: dueDay ?? this.dueDay,
+      remindDaysBefore: remindDaysBefore ?? this.remindDaysBefore,
+      estimateMode: estimateMode ?? this.estimateMode,
+      estimateMinor: estimateMinor ?? this.estimateMinor,
+      defaultSource: defaultSource ?? this.defaultSource,
+      version: version ?? this.version,
+      archived: archived ?? this.archived,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+    );
+  }
 
   final String id;
   final String householdId;
@@ -648,6 +721,7 @@ class Notification {
     this.firedAtMs,
     this.deliveredAtMs,
     this.silent = false,
+    this.scheduledForMs = 0,
   });
 
   final String id;
@@ -662,6 +736,8 @@ class Notification {
   final int? firedAtMs;
   final int? deliveredAtMs;
   final bool silent;
+  /// Epoch ms at which a local notification should fire (bill reminders).
+  final int scheduledForMs;
 
   bool get isRead => readAtMs != null;
 
@@ -678,6 +754,7 @@ class Notification {
         firedAtMs: firedAtMs,
         deliveredAtMs: deliveredAtMs,
         silent: silent,
+        scheduledForMs: scheduledForMs,
       );
 
   Map<String, Object?> toJson() => {
@@ -693,6 +770,7 @@ class Notification {
         'fired_at_ms': firedAtMs,
         'delivered_at_ms': deliveredAtMs,
         'silent': silent,
+        'scheduled_for_ms': scheduledForMs,
       };
 
   factory Notification.fromJson(Map<String, Object?> json) {
@@ -712,6 +790,7 @@ class Notification {
       firedAtMs: (json['fired_at_ms'] as num?)?.toInt(),
       deliveredAtMs: (json['delivered_at_ms'] as num?)?.toInt(),
       silent: json['silent'] as bool? ?? false,
+      scheduledForMs: (json['scheduled_for_ms'] as num?)?.toInt() ?? 0,
     );
   }
 }

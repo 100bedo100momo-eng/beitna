@@ -8,7 +8,7 @@ void main() {
       expect(parseMinor('1,500'), 1500);
       expect(parseMinor('1٬500'), 1500);
       expect(parseMinor('١٬٥٠٠'), 1500);
-      expect(parseMinor('1500 جنيه'), throwsFormatException);
+      expect(() => parseMinor('1500 جنيه'), throwsFormatException);
     });
 
     test('parse rejects letters and empty input', () {

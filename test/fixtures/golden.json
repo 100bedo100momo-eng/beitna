@@ -176,7 +176,7 @@
    "tz_offset_minutes": 120,
    "server_received_at_ms": 1772355660000,
    "reversal_of": null,
-   "replaces_entry_id": null,
+   "replaces_entry_id": "e02",
    "bill_id": null,
    "goal_id": null,
    "settles_for_user_id": null,

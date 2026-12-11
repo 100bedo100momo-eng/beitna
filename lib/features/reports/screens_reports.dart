@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
@@ -11,9 +10,11 @@ import '../../core/ledger/report_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/charts/charts.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../ui/icons/app_icons.dart';
+import '../../core/money.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -27,7 +28,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final categories = ref.watch(categoriesProvider(household ?? '')).valueOrNull ?? const <Category>[];
@@ -105,10 +105,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               for (final entry in report.topExpenses.take(10))
                 ListRow(
                   title: entry.note ?? 'مصروف',
-                  subtitle: '${formatCairoDate(entry.occurredAtMs)}',
+                  subtitle: formatCairoDate(entry.occurredAtMs),
                   trailing: AmountText(minor: entry.amountMinor, size: 15),
-                  icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 18),
+                  icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 18),
                 ),
+              ],
               const SizedBox(height: 16),
               Text('استثنائي ومهم', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
@@ -120,13 +121,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     title: 'امنح علامة «استثنائي»؟ ${suggestion.categoryName}',
                     subtitle: 'المبلغ ${formatMinor(suggestion.amountMinor)} مقابل متوسط الفئة ${formatMinor(suggestion.categoryAverageMinor)}',
                     trailing: Text('×${suggestion.ratio.toStringAsFixed(1)}', style: AppText.amount(size: 14, color: AppColors.honey)),
-                    icon: AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
+                    icon: const AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
                   ),
                 for (final entry in report.important)
                   ListRow(
                     title: entry.note ?? 'عملية مهمّة',
                     trailing: AmountText(minor: entry.amountMinor, size: 15),
-                    icon: AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
+                    icon: const AppIcon(kind: GlyphKind.sparkle, size: 18, color: AppColors.honey),
                   ),
               ],
               const SizedBox(height: 16),
@@ -136,19 +137,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 title: 'الشهر السابق',
                 subtitle: 'مصروفات ${formatMinor(report.previousMonthExpenses)}',
                 trailing: Text(
-                  '${report.previousMonthExpenses == 0 ? '—' : '${((report.expenses - report.previousMonthExpenses) / (report.previousMonthExpenses == 0 ? 1 : report.previousMonthExpenses) * 100).round()}%'}',
+                  _pctChange(report.expenses, report.previousMonthExpenses),
                   style: AppText.body(size: 14, color: AppColors.terracotta),
                 ),
               ),
               ListRow(
                 title: 'الشهر نفسه العام الماضي',
                 subtitle: 'مصروفات ${formatMinor(report.previousYearExpenses)}',
-                trailing: Text('${report.previousYearExpenses == 0 ? '—' : '${((report.expenses - report.previousYearExpenses) / (report.previousYearExpenses == 0 ? 1 : report.previousYearExpenses) * 100).round()}%'}'),
+                trailing: Text(_pctChange(report.expenses, report.previousYearExpenses)),
               ),
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -227,7 +227,6 @@ class _MonthSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         Expanded(
@@ -253,4 +252,12 @@ class _MonthSelector extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// نسبة التغيّر بين مصروفين، أو «—» إذا لم يكن للسابق قيمة.
+String _pctChange(int current, int previous) {
+  if (previous == 0) return '—';
+  final pct = ((current - previous) / previous * 100).round();
+  return '$pct%';
 }

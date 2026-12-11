@@ -65,11 +65,11 @@ void main() {
   });
 
   test('exceptional and important lists are separated', () {
-    final window = MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,
-      endUtcMs: 1 << 40,
+      endUtcMs: 1 << 50, // wide enough for 2026 timestamps (ms)
     );
     final entries = [
       entry(id: 'a', amount: 100, exceptional: true),
@@ -90,11 +90,11 @@ void main() {
   });
 
   test('busiest day is the most expensive Cairo day', () {
-    final window = MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,
-      endUtcMs: 1 << 40,
+      endUtcMs: 1 << 50, // wide enough for 2026 timestamps (ms)
     );
     final entries = [
       entry(id: 'a', amount: 40, occurredAtMs: DateTime.utc(2026, 3, 2).millisecondsSinceEpoch),
@@ -109,16 +109,17 @@ void main() {
       previousYearEndUtcMs: 0,
       categoryNames: const {},
     );
-    expect(report.busiestDayStartMs, DateTime.utc(2026, 3, 3).millisecondsSinceEpoch);
+    // The day is a Cairo calendar day: 3 March starts at 00:00 Cairo time.
+    expect(report.busiestDayStartMs, cairoToUtcMs(2026, 3, 3));
     expect(report.busiestDaySpend, 90);
   });
 
   test('category CSV rows are stable and quoted', () {
-    final window = MonthWindow(
+    const window = MonthWindow(
       year: 2026,
       month: 3,
       startUtcMs: 0,
-      endUtcMs: 1 << 40,
+      endUtcMs: 1 << 50, // wide enough for 2026 timestamps (ms)
     );
     final report = buildMonthReport(
       entries: [

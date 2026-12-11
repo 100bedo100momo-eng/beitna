@@ -2,8 +2,10 @@
 /// ويُرسَل لاحقًا بالترتيب نفسه.
 library;
 
-import 'ids/uuid_v7.dart';
-import '../models/models.dart';
+import 'dart:convert';
+
+import '../../core/ids/uuid_v7.dart';
+import '../../core/models/models.dart';
 
 /// الأسماء المنطقية للعمليات التي يفهمها `apply_operation` في schema.sql.
 class OutboxOp {
@@ -26,7 +28,7 @@ OutboxItem outboxForEntry(LedgerEntry entry) {
   return OutboxItem(
     id: UuidV7.next(),
     op: isReversal ? OutboxOp.entryReversal : OutboxOp.entryUpsert,
-    payload: entry.toJson(),
+    payload: jsonEncode(entry.toJson()),
     createdAtMs: DateTime.now().millisecondsSinceEpoch,
   );
 }
@@ -34,55 +36,55 @@ OutboxItem outboxForEntry(LedgerEntry entry) {
 OutboxItem outboxForCategory(Category category) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.categoryUpsert,
-      payload: category.toJson(),
+      payload: jsonEncode(category.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForTemplate(BillTemplate template) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.templateUpsert,
-      payload: template.toJson(),
+      payload: jsonEncode(template.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForBill(Bill bill) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.billUpsert,
-      payload: bill.toJson(),
+      payload: jsonEncode(bill.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForBudget(Budget budget) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.budgetUpsert,
-      payload: budget.toJson(),
+      payload: jsonEncode(budget.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForGoal(Goal goal) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.goalUpsert,
-      payload: goal.toJson(),
+      payload: jsonEncode(goal.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForComment(Comment comment) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.commentCreate,
-      payload: comment.toJson(),
+      payload: jsonEncode(comment.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForNotification(Notification notification) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.notificationCreate,
-      payload: notification.toJson(),
+      payload: jsonEncode(notification.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
 OutboxItem outboxForDevice(DeviceRecord device) => OutboxItem(
       id: UuidV7.next(),
       op: OutboxOp.deviceRegister,
-      payload: device.toJson(),
+      payload: jsonEncode(device.toJson()),
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );

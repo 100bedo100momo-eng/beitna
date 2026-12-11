@@ -1,4 +1,3 @@
-import 'package:baytna/core/ids/uuid_v7.dart';
 import 'package:baytna/core/ledger/ledger_math.dart';
 import 'package:baytna/core/ledger/ledger_ops.dart';
 import 'package:baytna/core/models/models.dart';
@@ -6,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('settlement returns pocket spending to the treasury', () {
-    final pocket = LedgerEntry(
+    const pocket = LedgerEntry(
       id: 'b',
       householdId: 'h',
       userId: 'u1',
@@ -43,7 +42,7 @@ void main() {
   });
 
   test('reversal of a settlement restores the entitlement', () {
-    final pocket = LedgerEntry(
+    const pocket = LedgerEntry(
       id: 'b',
       householdId: 'h',
       userId: 'u1',
@@ -68,7 +67,7 @@ void main() {
   });
 
   test('editing an expense produces a correction pair', () {
-    final original = LedgerEntry(
+    const original = LedgerEntry(
       id: 'a',
       householdId: 'h',
       userId: 'u1',

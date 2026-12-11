@@ -5,7 +5,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import 'tokens.dart';
 
 class AppText {
   const AppText._();

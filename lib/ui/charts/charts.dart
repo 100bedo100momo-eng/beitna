@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../design_system/tokens.dart';
+import '../design_system/typography.dart';
 
 /// شريط أفقي/رأسي لمقارنة الفئات.
 class HandDrawnBarChart extends StatelessWidget {
@@ -209,7 +210,7 @@ class _DonutPainter extends CustomPainter {
         ..color = slice.color
         ..style = PaintingStyle.stroke
         ..strokeWidth = thickness
-        ..strokeCap = ButtCap;
+        ..strokeCap = StrokeCap.butt;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: (outer + inner) / 2),
         start + 0.02,
@@ -363,6 +364,6 @@ class BalanceScalePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BalanceScalePainter old) =>
-      old.leftWeight != leftWeight || old.rightWeight != rightWeight;
+  bool shouldRepaint(covariant BalanceScalePainter oldDelegate) =>
+      oldDelegate.leftWeight != leftWeight || oldDelegate.rightWeight != rightWeight;
 }

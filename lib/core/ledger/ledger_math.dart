@@ -20,8 +20,8 @@
 /// "applied" to the original row: the ledger stays append-only.
 library;
 
-import 'money.dart';
-import 'models.dart';
+import '../money.dart';
+import '../models/models.dart';
 
 /// Treasury balance in piastres.
 int householdBalance(List<LedgerEntry> entries) {
@@ -171,9 +171,8 @@ bool isCorrectionOf(LedgerEntry entry, LedgerEntry original) =>
 /// Human readable explanation used by the feed, e.g.
 /// "عدّلت رنا مصروف الكهربا من ٢٠٠ لـ ٢٥٠ جنيه".
 String describeCorrection(LedgerEntry reversal, LedgerEntry replacement) {
-  final category = replacement.categoryId ?? '';
   final amount = Money(replacement.amountMinor).abs;
-  return 'عدّلت عملية من ${Money(reversal.amountMinor).abs} جنيه لـ '
+  return 'عدّلت عملية من ${Money(reversal.amountMinor).abs.minor} جنيه لـ '
       '${amount.minor} جنيه';
 }
 

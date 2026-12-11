@@ -7,11 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/models/models.dart';
-import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
+import '../../core/ledger/ledger_ops.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../ui/icons/app_icons.dart';
+import '../../core/money.dart';
 
 class SettlementScreen extends ConsumerWidget {
   const SettlementScreen({super.key});
@@ -21,7 +22,7 @@ class SettlementScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
-    final members = ref.watch(membersProvider).valueOrNull ?? const <MemberBalance>[];
+    final members = ref.watch(membersProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('كشف الحساب')),
       body: SafeArea(
@@ -33,7 +34,7 @@ class SettlementScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    AppIcon(kind: GlyphKind.scale, size: 26, color: AppColors.teal),
+                    const AppIcon(kind: GlyphKind.scale, size: 26, color: AppColors.teal),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -52,7 +53,7 @@ class SettlementScreen extends ConsumerWidget {
             if (household == null)
               const EmptyState(title: 'لا يوجد بيت', message: 'افتح البيت أولًا')
             else if (members.isEmpty)
-              EmptyState(
+              const EmptyState(
                 title: 'لا يوجد مستحق حتى الآن',
                 message: 'بمجرد أن يدفع أحد الزوجين مصروفًا من جيبه يظهر المستحق هنا.',
               )
@@ -107,21 +108,5 @@ class SettlementScreen extends ConsumerWidget {
       amountMinor: member.entitlement,
     );
     await store.upsertEntries([entry]);
-    await store.enqueueOutbox([outboxForEntry(entry)]);
-    ref.read(syncEngineProvider).syncNow();
   }
-}
-
-class MemberBalance {
-  const MemberBalance({
-    required this.userId,
-    required this.label,
-    required this.pocketSpent,
-    required this.entitlement,
-  });
-
-  final String userId;
-  final String label;
-  final int pocketSpent;
-  final int entitlement;
 }

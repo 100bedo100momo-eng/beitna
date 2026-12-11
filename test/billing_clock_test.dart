@@ -41,7 +41,8 @@ void main() {
     test('reports formatting', () {
       final stamp = DateTime.utc(2026, 3, 9, 15, 5).millisecondsSinceEpoch;
       expect(formatCairoDate(stamp), '09 مارس');
-      expect(formatCairoTime(stamp), '٣:٠٥ م');
+      // 15:05 UTC is 17:05 in Cairo (UTC+2 in March).
+      expect(formatCairoTime(stamp, useArabicDigits: true), '٥:٠٥ م');
       expect(formatOffset(stamp), '+02:00');
     });
 

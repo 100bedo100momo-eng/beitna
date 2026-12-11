@@ -5,9 +5,10 @@
 /// locally, `server_received_at` left `null` until the server answers.
 library;
 
-import 'ids/uuid_v7.dart';
-import 'models.dart';
-import 'money.dart';
+import '../ids/uuid_v7.dart';
+import '../models/models.dart';
+import '../money.dart';
+import 'split_math.dart';
 
 int nowUtcMs() => DateTime.now().millisecondsSinceEpoch;
 
@@ -59,7 +60,7 @@ LedgerEntry expenseEntry({
   String? billId,
 }) {
   final effectiveSplits =
-      splits.isNotEmpty ? splits : (categoryId == null ? const [] : [Split(categoryId: categoryId, amountMinor: amountMinor)]);
+      splits.isNotEmpty ? splits : (categoryId == null ? const <Split>[] : <Split>[Split(categoryId: categoryId, amountMinor: amountMinor)]);
   return LedgerEntry(
     id: UuidV7.next(),
     householdId: householdId,
@@ -88,6 +89,9 @@ LedgerEntry settlementEntry({
   String? note,
   int? occurredAtMs,
 }) {
+  if (amountMinor < 0) {
+    throw ArgumentError.value(amountMinor, 'amountMinor', 'settlement cannot be negative');
+  }
   return LedgerEntry(
     id: UuidV7.next(),
     householdId: householdId,
@@ -137,8 +141,8 @@ List<LedgerEntry> editEntries(
   String? note,
   List<Split> splits = const [],
   int? occurredAtMs,
-  bool exceptional,
-  bool important,
+  bool exceptional = false,
+  bool important = false,
 }) {
   final reversal = reversalOf(original);
   final replacement = LedgerEntry(
@@ -173,7 +177,7 @@ List<LedgerEntry> editEntries(
 }
 
 /// Amount of [entry] as a non-negative number for display.
-int displayAmount(LedgerEntry entry) => entry.amountMinor.abs;
+int displayAmount(LedgerEntry entry) => entry.amountMinor.abs();
 
 /// Convenience used by widgets: `Money` of a row.
 Money moneyOf(LedgerEntry entry) => Money(entry.amountMinor);

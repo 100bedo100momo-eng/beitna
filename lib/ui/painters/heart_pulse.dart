@@ -53,12 +53,8 @@ class HeartPulsePainter extends CustomPainter {
       ..cubicTo(130, 62, 118, 52, 104, 52)
       ..cubicTo(94, 52, 82, 58, 80, 70);
 
-    final leftPaint = Paint()
-      ..color = left
-      ..style = PaintingStyle.fill;
-    final rightPaint = Paint()
-      ..color = right
-      ..style = PaintingStyle.fill;
+    final leftPaint = left..style = PaintingStyle.fill;
+    final rightPaint = right..style = PaintingStyle.fill;
     canvas.drawPath(leftPath, leftPaint);
     canvas.drawPath(rightPath, rightPaint);
 
@@ -75,8 +71,8 @@ class HeartPulsePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant HeartPulsePainter old) =>
-      old.progress != progress || old.ring != ring;
+  bool shouldRepaint(covariant HeartPulsePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.ring != ring;
 }
 
 /// قلب صغير يستخدمه زرّ «حفظ» بعد التحفظ.

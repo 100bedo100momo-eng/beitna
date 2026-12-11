@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../design_system/tokens.dart';
+import '../design_system/typography.dart';
 
 class AvatarPainter extends CustomPainter {
   const AvatarPainter({
@@ -31,7 +32,7 @@ class AvatarPainter extends CustomPainter {
     final right = Paint()..color = rightColor;
 
     // كتفَي الجهة اليمنى
-    canvas.drawCircle(Offset(88, 52), 26, right);
+    canvas.drawCircle(const Offset(88, 52), 26, right);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(62, 62, 52, 48),
@@ -41,7 +42,7 @@ class AvatarPainter extends CustomPainter {
     );
 
     // كتفَي الجهة اليسرى (يغطي جزئيًا الأيمن)
-    canvas.drawCircle(Offset(32, 52), 26, left);
+    canvas.drawCircle(const Offset(32, 52), 26, left);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(4, 62, 52, 48),
@@ -62,12 +63,12 @@ class AvatarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant AvatarPainter old) =>
-      old.leftColor != leftColor ||
-      old.rightColor != rightColor ||
-      old.leftHair != leftHair ||
-      old.rightHair != rightHair ||
-      old.overlap != overlap;
+  bool shouldRepaint(covariant AvatarPainter oldDelegate) =>
+      oldDelegate.leftColor != leftColor ||
+      oldDelegate.rightColor != rightColor ||
+      oldDelegate.leftHair != leftHair ||
+      oldDelegate.rightHair != rightHair ||
+      oldDelegate.overlap != overlap;
 }
 
 /// بطاقة شخصية: صورة مجرّدة + اسم + دور.

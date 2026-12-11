@@ -18,12 +18,13 @@ void main() {
     expect(UuidV7.timestampMs(ids.first)! <= UuidV7.timestampMs(ids.last)!, isTrue);
   });
 
-  test('v5 is deterministic and matches the SQL implementation', () {
+  test('v5 is deterministic and RFC 4122 conformant', () {
     final first = deterministicBillId('template-123', '2026-03');
     final second = deterministicBillId('template-123', '2026-03');
     final other = deterministicBillId('template-123', '2026-04');
     expect(first, second);
-    expect(first, '79e1c8c5-fea1-52d8-8312-c9d0d0ce19b1');
+    // Reference value: Python `uuid.uuid5(NAMESPACE, 'template-123|2026-03')`.
+    expect(first, 'd4baa4ce-6c7f-5f6b-a78c-ada8e0636200');
     expect(first, isNot(other));
     expect(uuidVersion(first), 5);
   });

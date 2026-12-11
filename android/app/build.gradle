@@ -1,3 +1,9 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
 def localProperties = new Properties()
 def localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
@@ -14,14 +20,8 @@ if (keystorePropertiesFile.exists()) {
     }
 }
 
-def signingConfig = signingConfigs.debug
-if (keystorePropertiesFile.exists()) {
-    signingConfig = signingConfigs.release
-    signingConfig.initWith(keystoreProperties)
-}
-
-def flutterVersionCode = flutterVersionCode()
-def flutterVersionName = flutterVersionName()
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
+def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0.0'
 
 android {
     namespace = "com.baytna.app"
@@ -34,7 +34,7 @@ android {
         coreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17
+        jvmTarget = '17'
     }
 
     defaultConfig {
@@ -44,9 +44,6 @@ android {
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
         multiDexEnabled = true
-        manifestPlaceholders = [
-            'appAuthRedirectScheme': 'baytna',
-        ]
     }
 
     signingConfigs {
@@ -63,19 +60,14 @@ android {
     buildTypes {
         release {
             // التوقيع يُفعل من key.properties إن وُجد؛ وإلا أبقى خاليًا ليبقى البناء يعمل.
-            if (!keystorePropertiesFile.exists()) {
-                signingConfig = null
-            }
-            isMinifyEnabled = false
+            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : null
+            minifyEnabled false
+            shrinkResources false
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 "proguard-rules.pro"
             )
         }
-    }
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
     }
 
     lint {

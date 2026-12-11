@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../design_system/tokens.dart';
+import '../design_system/typography.dart';
 
 /// عملة متحركة داخلة في البرطان (تُستخدم في رسوم الحفظ).
 class CoinFly {
@@ -163,10 +164,10 @@ class JarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant JarPainter old) =>
-      old.fillRatio != fillRatio ||
-      old.coins != coins ||
-      old.pulse != pulse ||
-      old.low != low ||
-      old.liquidColor != liquidColor;
+  bool shouldRepaint(covariant JarPainter oldDelegate) =>
+      oldDelegate.fillRatio != fillRatio ||
+      oldDelegate.coins != coins ||
+      oldDelegate.pulse != pulse ||
+      oldDelegate.low != low ||
+      oldDelegate.liquidColor != liquidColor;
 }

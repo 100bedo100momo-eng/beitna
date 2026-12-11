@@ -3,23 +3,23 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/ledger/ledger_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../core/money.dart';
+import '../../core/ids/uuid_v7.dart';
 
 class BudgetsScreen extends ConsumerWidget {
   const BudgetsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
@@ -38,7 +38,7 @@ class BudgetsScreen extends ConsumerWidget {
           children: [
             _TotalBudgetCard(
               spent: monthExpenses,
-              limit: ref.watch(totalBudgetProvider).valueOrNull,
+              limit: ref.watch(totalBudgetProvider(localHouseholdId)).valueOrNull,
               onEdit: () => _editTotal(context, ref),
             ),
             const SizedBox(height: 20),
@@ -74,7 +74,7 @@ class BudgetsScreen extends ConsumerWidget {
         title: const Text('حدّ الشهر'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           decoration: const InputDecoration(hintText: 'مثل ١٢٠٠٠'),
         ),
         actions: [
@@ -88,7 +88,7 @@ class BudgetsScreen extends ConsumerWidget {
     );
     if (value == null || value <= 0) return;
     final store = ref.read(storeProvider);
-    final existing = ref.read(totalBudgetProvider).valueOrNull;
+    final existing = ref.read(totalBudgetProvider(localHouseholdId)).valueOrNull;
     await store.upsertBudgets([
       Budget(
         householdId: ref.read(householdSelectionProvider)!,
@@ -97,13 +97,6 @@ class BudgetsScreen extends ConsumerWidget {
         version: (existing?.version ?? 0) + 1,
       ),
     ]);
-    await store.enqueueOutbox([outboxForBudget(Budget(
-      householdId: ref.read(householdSelectionProvider)!,
-      scope: 'total',
-      limitMinor: value,
-      version: (existing?.version ?? 0) + 1,
-    ))]);
-    ref.read(syncEngineProvider).syncNow();
   }
 }
 
@@ -169,7 +162,6 @@ class _CategoryBudgets extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final store = ref.watch(storeProvider);
     final budgets = ref.watch(budgetsProvider(household)).valueOrNull ?? const <Budget>[];
     final categories = ref.watch(categoriesProvider(household)).valueOrNull ?? const <Category>[];
     final categoryBudgets = budgets.where((b) => b.scope == 'category').toList();
@@ -195,7 +187,7 @@ class _CategoryBudgets extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${formatMinor(budget.limitMinor)}',
+                    formatMinor(budget.limitMinor),
                     style: AppText.amount(size: 15, color: AppColors.terracotta),
                   ),
                 ],
@@ -267,7 +259,7 @@ class GoalsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             TextField(
               controller: target,
-              keyboard: TextInputType.number,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(hintText: 'المبلغ المطلوب (جنيه)'),
             ),
           ],
@@ -286,7 +278,7 @@ class GoalsScreen extends ConsumerWidget {
     if (amount == null || amount <= 0) return;
     final household = ref.read(householdSelectionProvider);
     final goal = Goal(
-      id: UuidV7.newId(),
+      id: UuidV7.next(),
       householdId: household ?? '',
       name: name,
       targetMinor: amount,
@@ -294,8 +286,6 @@ class GoalsScreen extends ConsumerWidget {
       iconKey: 'jar',
     );
     await ref.read(storeProvider).upsertGoals([goal]);
-    await ref.read(storeProvider).enqueueOutbox([outboxForGoal(goal)]);
-    ref.read(syncEngineProvider).syncNow();
   }
 
   Future<void> _transfer(BuildContext context, WidgetRef ref, String goalId, String kind) async {
@@ -306,7 +296,7 @@ class GoalsScreen extends ConsumerWidget {
         title: Text(kind == 'deposit' ? 'إيداع في الهدف' : 'سحب من الهدف'),
         content: TextField(
           controller: controller,
-          keyboard: TextInputType.number,
+          keyboardType: TextInputType.number,
           decoration: const InputDecoration(hintText: 'المبلغ (جنيه)'),
         ),
         actions: [
@@ -322,7 +312,7 @@ class GoalsScreen extends ConsumerWidget {
     final household = ref.read(householdSelectionProvider);
     if (household == null) return;
     final entry = LedgerEntry(
-      id: UuidV7.newId(),
+      id: UuidV7.next(),
       householdId: household,
       userId: ref.read(appUserProvider).valueOrNull?.userId ?? 'local',
       type: kind == 'deposit' ? EntryType.goalDeposit : EntryType.goalWithdrawal,
@@ -334,8 +324,6 @@ class GoalsScreen extends ConsumerWidget {
       paymentSource: PaymentSource.house,
     );
     await ref.read(storeProvider).upsertEntries([entry]);
-    await ref.read(storeProvider).enqueueOutbox([outboxForEntry(entry)]);
-    ref.read(syncEngineProvider).syncNow();
   }
 }
 
@@ -354,7 +342,6 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ratio = goal.targetMinor <= 0 ? 0.0 : (current / goal.targetMinor).clamp(0.0, 1.0);
     final remaining = goal.targetMinor - current;
     return SurfaceCard(
@@ -363,11 +350,11 @@ class _GoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppIcon(kind: GlyphKind.jar, size: 22, color: AppColors.teal),
+              const AppIcon(kind: GlyphKind.jar, size: 22, color: AppColors.teal),
               const SizedBox(width: 10),
               Expanded(child: Text(goal.name, style: AppText.display(size: 18))),
               Text(
-                '${formatMinor(current)}',
+                formatMinor(current),
                 style: AppText.amount(size: 18, color: AppColors.teal),
               ),
             ],
@@ -405,5 +392,3 @@ class _GoalCard extends StatelessWidget {
     );
   }
 }
-DART
-echo written

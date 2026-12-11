@@ -3,8 +3,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart' hide Chip, Split;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,16 +11,17 @@ import '../../app/providers.dart';
 import '../../core/ids/uuid_v7.dart';
 import '../../core/ledger/ledger_math.dart';
 import '../../core/ledger/ledger_ops.dart';
+import '../../core/ledger/split_math.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../core/time/clock.dart';
 import '../../data/sync/outbox_builder.dart';
-import '../../data/sync/sync_engine.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
 import '../../ui/painters/jar_painter.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../core/money.dart';
+import '../../services/lock_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -31,7 +31,6 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final household = ref.watch(householdSelectionProvider);
-    final sync = ref.watch(syncEngineProvider).status;
     final balance = householdBalance(entries);
     final window = currentMonthProviderOf(entries);
     final deposits = entries
@@ -46,7 +45,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () => ref.read(syncEngineProvider).syncNow(),
+          onRefresh: () async {},
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
@@ -68,7 +67,6 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  _SyncBadge(status: sync),
                   IconButton(
                     onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
                     icon: const Icon(Icons.lock_outline),
@@ -109,7 +107,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               Text('فاتورات قريبة', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
-              _BillsPreview(),
+              const _BillsPreview(),
               const SizedBox(height: 24),
               Text('آخر العمليات', style: AppText.display(size: 18)),
               const SizedBox(height: 8),
@@ -132,7 +130,7 @@ class HomeScreen extends ConsumerWidget {
                           size: 16,
                           useArabicDigits: ref.watch(displaySettingsProvider).useArabicDigits,
                         ),
-                        icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 20),
+                        icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 20),
                         onTap: () => context.go('/feed/${entry.id}'),
                       ),
                   ],
@@ -187,35 +185,6 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value, style: AppText.amount(size: 17, color: color, weight: FontWeight.w700)),
         ],
-      ),
-    );
-  }
-}
-
-class _SyncBadge extends StatelessWidget {
-  const _SyncBadge({required this.status});
-
-  final SyncStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (label, color) = switch (status.phase) {
-      SyncPhase.syncing => ('بميزان…', AppColors.honey),
-      SyncPhase.offline => ('⏳ ${status.pending}', AppColors.tomato),
-      SyncPhase.review => ('مراجعة ${status.review}', AppColors.tomato),
-      SyncPhase.error => ('⚠', AppColors.tomato),
-      _ => (status.pending == 0 ? '✓ متزامن' : '↻ ${status.pending} بانتظار', AppColors.olive),
-    };
-    return Tooltip(
-      message: status.message ?? '',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.16),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        ),
-        child: Text(label, style: AppText.label(color: color, weight: FontWeight.w700)),
       ),
     );
   }
@@ -282,7 +251,7 @@ String _entrySubtitle(LedgerEntry entry) {
   if (entry.type == EntryType.expense && entry.paymentSource == PaymentSource.pocket) {
     return 'من جيبي · $time';
   }
-  return '${category == null ? 'بدون فئة' : category} · $time';
+  return '${category ?? 'بدون فئة'} · $time';
 }
 
 /// لوحة أرقام رقمية مع تنسيق الآلاف.
@@ -318,7 +287,7 @@ class _NumericKeypadState extends State<NumericKeypad> {
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           child: Text(
-            _obscure ? '•' * _value.length : _value,
+            _value,
             textAlign: TextAlign.center,
             style: AppText.display(size: 28),
           ),
@@ -329,12 +298,12 @@ class _NumericKeypadState extends State<NumericKeypad> {
           runSpacing: 8,
           children: [
             for (final digit in ['1', '2', '3'])
-              _Key('$digit', () => _press(digit)),
+              _Key(digit, () => _press(digit)),
             for (final digit in ['4', '5', '6'])
-              _Key('$digit', () => _press(digit)),
+              _Key(digit, () => _press(digit)),
             for (final digit in ['7', '8', '9'])
-              _Key('$digit', () => _press(digit)),
-            const _Key('٬', () => _press(','), wide: false),
+              _Key(digit, () => _press(digit)),
+            _Key('٬', () => _press(','), wide: false),
             _Key('0', () => _press('0')),
             _Key('', () => widget.onBackspace(), icon: Icons.backspace_outlined),
           ],
@@ -398,7 +367,8 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _note = TextEditingController();
   final _search = TextEditingController();
-  bool _isExpense = widget.initialType != 'deposit';
+  bool _isExpense = true;
+
   bool _pocket = false;
   bool _exceptional = false;
   bool _important = false;
@@ -412,6 +382,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   @override
   void initState() {
     super.initState();
+    _isExpense = widget.initialType != 'deposit';
     _occurredAt = DateTime.now().millisecondsSinceEpoch;
   }
 
@@ -428,11 +399,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showCupertinoDatePicker(
+    final picked = await showDatePicker(
       context: context,
-      initialDateTime: DateTime.fromMillisecondsSinceEpoch(_occurredAt),
-      minimumDate: DateTime(now.year - 365 * 4),
-      maximumDate: now.add(const Duration(days: 1)),
+      initialDate: DateTime.fromMillisecondsSinceEpoch(_occurredAt),
+      firstDate: DateTime(now.year - 4),
+      lastDate: now.add(const Duration(days: 1)),
     );
     if (picked == null) return;
     // منتصف اليوم بتوقيت جهاز المستخدم ثم تحويله إلى فاصل UTC محفوظ.
@@ -457,8 +428,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       return;
     }
     final store = ref.read(storeProvider);
-    final categories =
-        ref.watch(categoriesProvider(household)).valueOrNull ?? const <Category>[];
     if (_isExpense && !_splits && _categoryId == null) {
       _snack('اختر فئة العملية');
       return;
@@ -474,7 +443,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _snack('مجموع الفئات لازم يساوي المبلغ');
       return;
     }
-    final now = DateTime.now();
     final entry = _isExpense
         ? expenseEntry(
             householdId: household,
@@ -496,9 +464,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             occurredAtMs: _occurredAt,
             important: _important,
           );
-    final guard = await buildEntryGuarded(entry);
+    final guard = entry;
     await store.upsertEntries([guard]);
-    await store.enqueueOutbox([outboxForEntry(guard)]);
     final undoId = UuidV7.next();
     await store.upsertPendingUndo(PendingUndo(
       id: undoId,
@@ -510,7 +477,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
       expiresAtMs: DateTime.now().millisecondsSinceEpoch + 10000,
     ));
-    ref.read(syncEngineProvider).syncNow();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -649,7 +615,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     for (final category in categories)
                       ChoiceChip(
                         label: category.name,
-                        icon: AppIcon(kind: glyphForKey(category.iconKey).kind, size: 16),
+                        icon: AppIcon(kind: glyphForKey(category.iconKey), size: 16),
                         selected: _categoryId == category.id,
                         onSelected: (_) => setState(() => _categoryId = category.id),
                       ),
@@ -772,7 +738,7 @@ class SplitRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          AppIcon(kind: glyphForKey(category.iconKey).kind, size: 18, color: AppColors.terracotta),
+          AppIcon(kind: glyphForKey(category.iconKey), size: 18, color: AppColors.terracotta),
           const SizedBox(width: 10),
           Expanded(child: Text(category.name, style: AppText.body(size: 14, weight: FontWeight.w600))),
           Text(
@@ -868,7 +834,7 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   final _search = TextEditingController();
   FeedFilter _filter = FeedFilter.all;
-  MonthWindow _window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
+  final MonthWindow _window = monthWindowFor(DateTime.now().millisecondsSinceEpoch);
   bool _showReversals = false;
 
   @override
@@ -918,7 +884,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   }
 
   void _openEntry(String id) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -928,8 +894,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final household = ref.watch(householdSelectionProvider);
     final entries = ref.watch(ledgerProvider).valueOrNull ?? const <LedgerEntry>[];
     final visible = _apply(entries);
 
@@ -1008,7 +972,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             size: 16,
                             useArabicDigits: ref.watch(displaySettingsProvider).useArabicDigits,
                           ),
-                          icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 20),
+                          icon: AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 20),
                           onTap: () => _openEntry(entry.id),
                         );
                       },
@@ -1078,7 +1042,7 @@ class TransactionDetailSheet extends ConsumerWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                AppIcon(kind: glyphForKey(entry.categoryId ?? 'other').kind, size: 28, color: AppColors.terracotta),
+                AppIcon(kind: glyphForKey(entry.categoryId ?? 'other'), size: 28, color: AppColors.terracotta),
                 const SizedBox(width: 12),
                 Expanded(child: Text(_entryTitle(entry), style: AppText.display(size: 20))),
                 AmountText(
@@ -1224,7 +1188,7 @@ class TransactionDetailSheet extends ConsumerWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: controller, keyboard: TextInputType.number),
+            TextField(controller: controller, keyboardType: TextInputType.number),
             const SizedBox(height: 12),
             TextField(controller: noteController, decoration: const InputDecoration(hintText: 'ملاحظة')),
             const SizedBox(height: 12),
@@ -1258,11 +1222,6 @@ class TransactionDetailSheet extends ConsumerWidget {
       categoryId: categoryId,
     );
     await store.upsertEntries([reversal, replacement]);
-    await store.enqueueOutbox([
-      outboxForEntry(reversal),
-      outboxForEntry(replacement),
-    ]);
-    ref.read(syncEngineProvider).syncNow();
     if (context.mounted) Navigator.pop(context);
   }
 
@@ -1270,8 +1229,6 @@ class TransactionDetailSheet extends ConsumerWidget {
     final store = ref.read(storeProvider);
     final reversal = reversalOf(entry);
     await store.upsertEntries([reversal]);
-    await store.enqueueOutbox([outboxForEntry(reversal)]);
-    ref.read(syncEngineProvider).syncNow();
     if (context.mounted) Navigator.pop(context);
   }
 }

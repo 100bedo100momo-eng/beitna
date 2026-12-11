@@ -3,16 +3,17 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/ledger/ledger_ops.dart';
 import '../../core/models/models.dart';
 import '../../core/time/billing_clock.dart';
-import '../../data/sync/outbox_builder.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
+import '../../ui/design_system/tokens.dart';
+import '../../core/money.dart';
+import '../../core/ids/uuid_v7.dart';
 
 class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key});
@@ -27,7 +28,6 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   @override
   Widget build(BuildContext context) {
     final household = ref.watch(householdSelectionProvider);
-    final store = ref.watch(storeProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('الفواتير')),
       body: SafeArea(
@@ -52,7 +52,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       ),
       floatingActionButton: _tab == 1
           ? FloatingActionButton.extended(
-              onPressed: () => _editTemplate(context, ref, household),
+              onPressed: () => _editTemplate(context, ref, household ?? localHouseholdId),
               icon: const Icon(Icons.add),
               label: const Text('قالب جديد'),
             )
@@ -68,7 +68,6 @@ class _PendingBills extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final store = ref.watch(storeProvider);
     final bills = ref.watch(billsProvider(household)).valueOrNull ?? const <Bill>[];
     final pending = bills.where((b) => b.status == BillStatus.pending).toList()
       ..sort((a, b) => a.dueAtMs.compareTo(b.dueAtMs));
@@ -100,7 +99,7 @@ class _PendingBills extends ConsumerWidget {
               ),
             ],
           ),
-          icon: AppIcon(kind: GlyphKind.receipt, size: 20),
+          icon: const AppIcon(kind: GlyphKind.receipt, size: 20),
         );
       },
     );
@@ -111,34 +110,27 @@ class _PendingBills extends ConsumerWidget {
     if (household == null) return;
     final store = ref.read(storeProvider);
     final amount = bill.amountMinor;
+    final templates = await store.watchTemplates(household).first;
+    final matching = templates.where((t) => t.id == bill.templateId);
+    final categoryId = matching.isEmpty ? null : matching.first.categoryId;
     final entry = expenseEntry(
       householdId: household,
       userId: ref.read(appUserProvider).valueOrNull?.userId ?? 'local',
       amountMinor: amount,
       paymentSource: PaymentSource.house,
-      categoryId: bill.categoryId,
-      note: bill.templateId == null ? null : 'فاتورة ${bill.period}',
+      categoryId: categoryId,
+      note: 'فاتورة ${bill.period}',
       occurredAtMs: DateTime.now().millisecondsSinceEpoch,
       billId: bill.id,
     );
     await store.upsertEntries([entry]);
-    await store.enqueueOutbox([outboxForEntry(entry)]);
-    final result = await ref.read(remoteProvider).markBillPaid(bill.id, entry.id);
-    final duplicate = result['duplicate'] == true;
     await store.upsertBills([
-      bill.copyWith(status: duplicate ? BillStatus.duplicate : BillStatus.paid, paidEntryId: entry.id),
+      bill.copyWith(status: BillStatus.paid, paidEntryId: entry.id),
     ]);
-    ref.read(syncEngineProvider).syncNow();
     if (!context.mounted) return;
-    if (duplicate) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('هذا الشهر سُدّد مرة أخرى — تم وضع علامة المكرر، راجع من «الفواتير»')),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم تسديد ${formatMinor(amount)} جنيه')),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم تسديد ${formatMinor(amount)} جنيه')),
+    );
   }
 }
 
@@ -175,12 +167,11 @@ class _Templates extends ConsumerWidget {
                 color: AppColors.tomato,
                 onPressed: () async {
                   await store.upsertTemplates([template.copyWith(archived: true)]);
-                  ref.read(syncEngineProvider).syncNow();
                 },
               ),
             ],
           ),
-          icon: AppIcon(kind: GlyphKind.calendar, size: 20),
+          icon: const AppIcon(kind: GlyphKind.calendar, size: 20),
         );
       },
     );
@@ -194,7 +185,6 @@ class _History extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final store = ref.watch(storeProvider);
     final bills = ref.watch(billsProvider(household)).valueOrNull ?? const <Bill>[];
     final history = bills.where((b) => b.status != BillStatus.pending).toList();
     if (history.isEmpty) {
@@ -230,7 +220,6 @@ Future<void> _editTemplate(
   final store = ref.read(storeProvider);
   final categories = ref.read(categoriesProvider(household)).valueOrNull ?? const <Category>[];
   final name = TextEditingController(text: existing?.name ?? '');
-  final note = TextEditingController();
   int dueDay = existing?.dueDay ?? 3;
   int remindDays = existing?.remindDaysBefore ?? 3;
   BillDueMode dueMode = existing?.dueMode ?? BillDueMode.dayOfMonth;
@@ -260,7 +249,7 @@ Future<void> _editTemplate(
               if (dueMode == BillDueMode.dayOfMonth)
                 Row(
                   children: [
-                    Text('يوم'),
+                    const Text('يوم'),
                     Slider(
                       value: dueDay.toDouble(),
                       min: 1,
@@ -273,7 +262,7 @@ Future<void> _editTemplate(
                 ),
               Row(
                 children: [
-                  Text('تذكير قبل'),
+                  const Text('تذكير قبل'),
                   Slider(
                     value: remindDays.toDouble(),
                     min: 0,
@@ -282,7 +271,7 @@ Future<void> _editTemplate(
                     label: '$remindDays',
                     onChanged: (value) => setStateDialog(() => remindDays = value.round()),
                   ),
-                  Text('يوم'),
+                  const Text('يوم'),
                 ],
               ),
               DropdownButton<EstimateMode>(
@@ -295,7 +284,7 @@ Future<void> _editTemplate(
               ),
               if (estimateMode == EstimateMode.fixed)
                 TextField(
-                  keyboard: TextInputType.number,
+                  keyboardType: TextInputType.number,
                   onChanged: (value) => estimateMinor = int.tryParse(value),
                   decoration: const InputDecoration(hintText: 'المبلغ المتوقع (جنيه)'),
                 ),
@@ -321,7 +310,7 @@ Future<void> _editTemplate(
   if (saved != true) return;
   final template = (existing ??
           BillTemplate(
-            id: UuidV7.newId(),
+            id: UuidV7.next(),
             householdId: household,
             name: '',
             iconKey: 'doc',
@@ -344,8 +333,6 @@ Future<void> _editTemplate(
       );
   if (template.name.trim().isEmpty) return;
   await store.upsertTemplates([template]);
-  await store.enqueueOutbox([outboxForTemplate(template)]);
-  ref.read(syncEngineProvider).syncNow();
 }
 
 class _Segmented extends StatelessWidget {
@@ -394,5 +381,3 @@ class _Segmented extends StatelessWidget {
     );
   }
 }
-DART
-echo written

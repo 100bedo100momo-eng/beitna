@@ -53,6 +53,11 @@ jobs:
       - name: تهيئة الحزم
         run: flutter pub get
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: بناء التجميقي
         run: flutter build apk --debug
 

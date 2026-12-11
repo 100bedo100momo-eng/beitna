@@ -1,26 +1,23 @@
 /// الإشعارات وعمليات «بحاجة مراجعة».
 library;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/models/models.dart';
-import '../../data/sync/sync_engine.dart';
 import '../../ui/design_system/components.dart';
-import '../../ui/design_system/theme.dart';
 import '../../ui/design_system/typography.dart';
 import '../../ui/icons/app_icons.dart';
+import '../../ui/design_system/tokens.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final notifications = ref.watch(notificationsProvider).valueOrNull ?? const <Notification>[];
-    final unread = notifications.where((n) => !n.isRead).length;
+    final unread = notifications.where((n) => n.readAtMs == null).length;
     return Scaffold(
       appBar: AppBar(title: const Text('الإشعارات')),
       body: SafeArea(
@@ -31,7 +28,7 @@ class NotificationsScreen extends ConsumerWidget {
               ListRow(
                 title: '$unread إشعارات جديدة',
                 subtitle: 'الضغط على إشعار يفتح العملية نفسها',
-                icon: AppIcon(kind: GlyphKind.bell, size: 20, color: AppColors.honey),
+                icon: const AppIcon(kind: GlyphKind.bell, size: 20, color: AppColors.honey),
               ),
             if (notifications.isEmpty)
               const EmptyState(
@@ -48,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
                       : Container(
                           width: 8,
                           height: 8,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.terracotta,
                             shape: BoxShape.circle,
                           ),
@@ -56,9 +53,7 @@ class NotificationsScreen extends ConsumerWidget {
                   icon: AppIcon(
                     kind: notification.kind == NotificationKind.billDue
                         ? GlyphKind.calendar
-                        : notification.kind == NotificationKind.pairingRequest
-                            ? GlyphKind.user
-                            : GlyphKind.bell,
+                        : GlyphKind.bell,
                     size: 20,
                   ),
                   onTap: () => _markRead(context, ref, notification),
@@ -85,7 +80,6 @@ class ReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final store = ref.watch(storeProvider);
-    final engine = ref.watch(syncEngineProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('عمليات محتاجة مراجعة')),
       body: SafeArea(
@@ -111,7 +105,10 @@ class ReviewScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.op, style: AppText.body(size: 13, color: theme.colorScheme.onSurface.withOpacity(0.6))),
+                      Text(
+                        item.op,
+                        style: AppText.body(size: 13, color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         item.lastError ?? 'تعذّر إرسال العملية',
@@ -125,7 +122,6 @@ class ReviewScreen extends ConsumerWidget {
                             color: AppColors.teal,
                             onPressed: () async {
                               await store.requeueOutbox(item.id);
-                              await engine.syncNow();
                             },
                           ),
                           const SizedBox(width: 8),
@@ -134,7 +130,6 @@ class ReviewScreen extends ConsumerWidget {
                             color: AppColors.tomato,
                             onPressed: () async {
                               await store.deleteOutbox(item.id);
-                              ref.invalidate(syncEngineProvider);
                             },
                           ),
                         ],
@@ -143,12 +138,10 @@ class ReviewScreen extends ConsumerWidget {
                   ),
                 );
               },
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 }
-DART
-echo written
