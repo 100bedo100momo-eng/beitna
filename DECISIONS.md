@@ -149,5 +149,5 @@
 96. الموقف: `_query` و`_exec` و`_queryOne` خاصة بالملف بينما تُستدعى من `LocalStore` ← القرار: جعلها عامة (`query` و`run` و`queryOne`) ← السبب: حدود المكتبة في Dart.
 97. الموقف: معامل `searchLedger(…, String query)` يُخفي دالة `query` داخل الدالة ← القرار: إعادة تسميته `searchTerm` ← السبب: تجنّب التعارض؛ الاستدعاءات موضعية فلا تتأثر.
 98. الموقف: `AppConfig.hasSupabase` مُستدعاة كخاصية static ← القرار: تحويلها إلى `static` ← السبب: الاستخدام الفعلي في `router.dart` و`main.dart`.
-99. الموقف: `AppSpacing` تفتقد أنصاف الأقطار وhedف اللمس المستخدمة في الواجهات ← القرار: إضافة `radiusSm=8` و`radiusMd=12` و`radiusLg=16` و`radiusPill=999` و`tapTarget=48` ← السبب: قيم قياسية، ولا علاقة لها بالحسابات.
+99. الموقف: `AppSpacing` تفتقد أنصاف الأقطار وهدف اللمس المستخدمة في الواجهات ← القرار: إضافة `radiusSm=8` و`radiusMd=12` و`radiusLg=16` و`radiusPill=999` و`tapTarget=48` ← السبب: قيم قياسية، ولا علاقة لها بالحسابات.
 100. الموقف: الكود يحتوي بعد هذه الجولة على أخطاء ترجمة في الواجهات (`AppColors`، `AppIcon`، `HeartPulsePainter`) وفي استدعاءات `supabase_flutter` (`verifyOtp` و`isInitialized` و`handleRedirectFromCustomUrl`)، ولا يمكن التحقق من واجهة الحزمة بدون pub.dev ← القرار: تُترك كما هي ولا تُخمَّن واجهات الحزمة؛ يُعاد CI إلى نسخته الصارمة ← السبب: منع نجاح مضلل.
